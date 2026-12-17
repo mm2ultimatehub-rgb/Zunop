@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Static validation for the Zunop Android Manager fork.
+
+Run from any directory:
+    python3 tools/verify-zunop-manager.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "android" / "manager"
+ERRORS: list[str] = []
+CHECKS = 0
+
+def check(condition: bool, message: str) -> None:
+    global CHECKS
+    CHECKS += 1
+    if not condition:
+        ERRORS.append(message)
+
+def read(path: Path) -> str:
+    if not path.is_file():
+        ERRORS.append(f"Missing file: {path.relative_to(ROOT)}")
+        return ""
+    return path.read_text(encoding="utf-8")
+
+# Product and Android identity.
+gradle = read(APP / "app/build.gradle.kts")
+manifest = read(APP / "app/src/main/AndroidManifest.xml")
+strings = read(APP / "app/src/main/res/values/strings.xml")
+check('namespace = "app.zunop.manager"' in gradle, "Android namespace must be app.zunop.manager.")
+check('applicationId = "app.zunop.manager"' in gradle, "Application ID must be app.zunop.manager.")
+check('val deepLinkScheme = "zunop"' in gradle, "Deep-link scheme must be zunop.")
+check('android:theme="@style/Theme.Zunop"' in manifest, "Manifest must use the Zunop theme.")
+check('<string name="app_name">Zunop</string>' in strings, "Default app title must be Zunop.")
+check("app.revanced.manager" not in gradle + manifest, "Old Manager package namespace remains in app config.")
+check("revanced-manager" not in gradle + manifest, "Old upstream deep-link scheme remains in app config.")
+
+# Branding and palette.
+color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
+check("Color(0xFF0B1214)" in color_file, "Zunop dark background color is missing.")
+check("Color(0xFFA3F0F0)" in color_file, "Zunop turquoise accent is missing.")
+check("app.revanced.manager" not in color_file, "Old package reference remains in theme.")
+icon_file = read(APP / "app/src/main/res/drawable/ic_launcher_foreground.xml")
+check("#FFA3F0F0" in icon_file, "Launcher icon does not use the original Zunop mark.")
+check(not (APP / "assets/revanced-logo").exists(), "Upstream logo asset was copied into the app branding tree.")
+
+# Database schema migration safety: all prior Room versions must be available
+# under the new database package and remain byte-for-byte equivalent as JSON.
+schema_root = APP / "app/schemas"
+zunop_schemas = schema_root / "app.zunop.manager.data.room.AppDatabase"
+upstream_schemas = schema_root / "app.revanced.manager.data.room.AppDatabase"
+for version in range(1, 6):
+    new_path = zunop_schemas / f"{version}.json"
+    old_path = upstream_schemas / f"{version}.json"
+    check(new_path.is_file(), f"Missing Zunop Room schema: {new_path.relative_to(ROOT)}")
+    check(old_path.is_file(), f"Missing preserved upstream Room schema: {old_path.relative_to(ROOT)}")
+    if new_path.is_file() and old_path.is_file():
+        try:
+            new_json = json.loads(new_path.read_text(encoding="utf-8"))
+            old_json = json.loads(old_path.read_text(encoding="utf-8"))
+            check(new_json == old_json, f"Room schema {version} differs from the preserved upstream schema.")
+            check(new_json.get("database", {}).get("version") == version,
+                  f"Room schema {version} has an unexpected database version.")
+            check(bool(new_json.get("database", {}).get("identityHash")),
+                  f"Room schema {version} has no identity hash.")
+        except (json.JSONDecodeError, OSError) as exc:
+            ERRORS.append(f"Invalid Room schema {version}: {exc}")
+
+# The patch engine coordinates are intentionally upstream coordinates and pinned
+# to the versions read from this Manager snapshot's version catalog.
+catalog = read(APP / "gradle/libs.versions.toml")
+check('revanced-patcher = "22.0.2-dev.1"' in catalog, "Pinned ReVanced Patcher version changed unexpectedly.")
+check('revanced-library = "4.0.0"' in catalog, "Pinned ReVanced Library version changed unexpectedly.")
+check('name = "patcher-android"' in catalog, "Android patcher dependency is missing.")
+check('name = "library-android"' in catalog, "Android library dependency is missing.")
+
+# The Manager app updater must use Zunop Releases, not ReVanced releases.
+api = read(APP / "app/src/main/java/app/zunop/manager/network/api/ReVancedAPI.kt")
+check("api.github.com/repos/mm2ultimatehub-rgb/Zunop/releases" in api,
+      "Manager updater does not use the Zunop GitHub Releases endpoint.")
+check("api.github.com/repos/ReVanced/" not in api,
+      "Manager updater still points at a ReVanced repository.")
+
+# Keep the Manager's own source namespace independent of patcher/library namespaces.
+source_root = APP / "app/src/main"
+for path in source_root.rglob("*"):
+    if path.is_file() and path.suffix.lower() in {".kt", ".java", ".aidl", ".xml"}:
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if "app.revanced.manager" in content:
+            ERRORS.append(f"Old Manager package reference in {path.relative_to(ROOT)}")
+
+if ERRORS:
+    print(f"Zunop Android verification failed: {len(ERRORS)} issue(s) across {CHECKS} checks.")
+    for error in ERRORS:
+        print(f" - {error}")
+    sys.exit(1)
+
+print(f"Zunop Android verification passed ({CHECKS} checks).")
