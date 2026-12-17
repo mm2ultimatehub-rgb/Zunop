@@ -88,6 +88,14 @@ check("name='app.revanced.android.gms'" in gms_workflow,
 check("versionCode='250932000'" in gms_workflow and
       "versionName='v0.0.0.250932" in gms_workflow,
       "GmsCore workflow must verify the deterministic no-Git source version.")
+gms_release = read(ROOT / ".github/workflows/release-zunop-gmscore.yml")
+check("GMSCORE_KEYSTORE" in gms_release and "GMSCORE_KEY_ALIAS" in gms_release and
+      "GMSCORE_KEY_PASSWORD" in gms_release,
+      "GmsCore release must use its own dedicated signing secrets.")
+check("apksigner sign" in gms_release and "apksigner verify" in gms_release,
+      "GmsCore public release must sign and verify both companion APKs.")
+check("gmscore-v" in gms_release and "gmscore-release-assets" in gms_release,
+      "GmsCore public release must publish separate companion assets and tag.")
 patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
 check("java -Djava.awt.headless=true" in patch_workflow,
       "CLI patch pipeline must enable headless Java resource processing.")
