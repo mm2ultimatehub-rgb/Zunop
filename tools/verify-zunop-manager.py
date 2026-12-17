@@ -40,6 +40,17 @@ check('<string name="app_name">Zunop</string>' in strings, "Default app title mu
 check("app.revanced.manager" not in gradle + manifest, "Old Manager package namespace remains in app config.")
 check("revanced-manager" not in gradle + manifest, "Old upstream deep-link scheme remains in app config.")
 
+# Version and release asset identity. The app subproject has its own version file;
+# the API subproject is versioned separately.
+app_version = read(APP / "app/gradle.properties")
+release_config = read(APP / "app/.releaserc")
+check(bool(re.search(r"(?m)^version\\s*=\\s*\\d+\\.\\d+\\.\\d+", app_version)),
+      "Zunop app module must have a semantic version.")
+check("zunop*.apk?(.asc)" in release_config,
+      "Semantic release must attach Zunop APK names.")
+check("revanced-manager*.apk" not in release_config,
+      "Upstream Manager APK name remains in release configuration.")
+
 # Branding and palette.
 color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
 check("Color(0xFF0B1214)" in color_file, "Zunop dark background color is missing.")
