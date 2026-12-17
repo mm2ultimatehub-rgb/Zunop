@@ -84,6 +84,34 @@ jobs:
             sha256sum "$APK"
           done
 
+      - name: Smoke-test signing for both companion variants
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          APK_DIR="play-services-core/build/outputs/apk/zunop-release"
+          KEYSTORE="$RUNNER_TEMP/zunop-gmscore-signing-smoke.jks"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          trap 'rm -f "$KEYSTORE" "$RUNNER_TEMP"/*-signed.apk' EXIT
+          keytool -genkeypair -noprompt -storetype JKS -keystore "$KEYSTORE" \
+            -storepass changeit -keypass changeit -alias zunop-gmscore-smoke \
+            -dname "CN=Zunop GmsCore CI Signing Smoke Test" \
+            -keyalg RSA -keysize 2048 -validity 2
+          for INPUT in "$APK_DIR"/*.apk; do
+            SIGNED="$RUNNER_TEMP/$(basename "${INPUT%.apk}")-signed.apk"
+            "$APKSIGNER" sign --ks "$KEYSTORE" --ks-type JKS \
+              --ks-key-alias zunop-gmscore-smoke --ks-pass pass:changeit \
+              --key-pass pass:changeit --out "$SIGNED" "$INPUT"
+            "$APKSIGNER" verify --verbose --print-certs "$SIGNED"
+            BADGING="$("$AAPT" dump badging "$SIGNED")"
+            echo "$BADGING" | grep -F "name='app.revanced.android.gms'"
+            echo "$BADGING" | grep -F "versionCode='250932000'"
+            echo "Signing smoke test passed: $(basename "$INPUT")"
+            sha256sum "$SIGNED"
+          done
+          test "$(find "$RUNNER_TEMP" -maxdepth 1 -type f -name '*-signed.apk' | wc -l)" -eq 2
+
       - name: Upload supported GmsCore companion APKs
         uses: actions/upload-artifact@v4
         with:
