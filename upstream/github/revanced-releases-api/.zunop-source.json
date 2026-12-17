@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-releases-api",
   "remote": "https://github.com/ReVanced/revanced-releases-api.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "1a17827152e90b3523857cc33af34aa51a9e3371",
   "upstreamCommitDate": "2023-09-02T18:50:54-03:00",
   "importStatus": "archived",

@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-bots",
   "remote": "https://github.com/ReVanced/revanced-bots.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "43353854810dfc021e03fd751e01da525567494a",
   "upstreamCommitDate": "2026-06-21T16:32:58Z",
   "importStatus": "infrastructure",

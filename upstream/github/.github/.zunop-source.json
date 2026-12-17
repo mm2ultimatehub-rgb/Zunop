@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": ".github",
   "remote": "https://github.com/ReVanced/.github.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "a56b948bf0ede07501dde58da68f3af0c0aced51",
   "upstreamCommitDate": "2025-09-25T21:27:23+02:00",
   "importStatus": "shared-config",

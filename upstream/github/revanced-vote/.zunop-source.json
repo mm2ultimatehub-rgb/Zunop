@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-vote",
   "remote": "https://github.com/ReVanced/revanced-vote.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "e29b74b7f59ba0471f0bd110b9dc11ccc8aed99b",
   "upstreamCommitDate": "2025-12-14T21:39:41+01:00",
   "importStatus": "community",

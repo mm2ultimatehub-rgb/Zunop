@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "github-sponsors-discord-webhook",
   "remote": "https://github.com/ReVanced/github-sponsors-discord-webhook.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "3fa0d00c5aa5e9c196da281cd1b77a00c9f597e0",
   "upstreamCommitDate": "2026-01-21T13:24:45+01:00",
   "importStatus": "infrastructure",

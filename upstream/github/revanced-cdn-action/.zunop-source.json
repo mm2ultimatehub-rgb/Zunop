@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-cdn-action",
   "remote": "https://github.com/ReVanced/revanced-cdn-action.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "a52b7e61e060ac0ac9cab1b68c9d129a06736bc9",
   "upstreamCommitDate": "2022-10-10T01:31:44-03:00",
   "importStatus": "archived",

@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-documentation",
   "remote": "https://github.com/ReVanced/revanced-documentation.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "558e79bd6501279562c151507e099449fe755287",
   "upstreamCommitDate": "2026-07-23T23:17:30+02:00",
   "importStatus": "active",

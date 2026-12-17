@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-api",
   "remote": "https://github.com/ReVanced/revanced-api.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "d578b98a4d42e07dfbb0f810343b671983183bbf",
   "upstreamCommitDate": "2026-03-16T15:18:04Z",
   "importStatus": "active",

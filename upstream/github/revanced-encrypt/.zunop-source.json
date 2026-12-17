@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-encrypt",
   "remote": "https://github.com/ReVanced/revanced-encrypt.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "b03b7c7ab6dd95ff0b96e764c31ad199d893e04d",
   "upstreamCommitDate": "2026-01-01T04:32:04+01:00",
   "importStatus": "infrastructure",

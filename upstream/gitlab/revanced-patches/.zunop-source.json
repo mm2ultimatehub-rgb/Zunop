@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-patches",
   "remote": "https://gitlab.com/ReVanced/revanced-patches.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "015fe10a23ea5b919a3fda6e7da2c176517ae75d",
   "upstreamCommitDate": "2026-05-31T19:35:10Z",
   "importStatus": "temporary-official-mirror",

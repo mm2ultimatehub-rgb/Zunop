@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-counterfeits",
   "remote": "https://github.com/ReVanced/revanced-counterfeits.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "9d48dba0dd62fddcea85137e35bb0a23259f6797",
   "upstreamCommitDate": "2026-02-27T18:07:20+01:00",
   "importStatus": "security-reference",

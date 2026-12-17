@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-patches-template",
   "remote": "https://github.com/ReVanced/revanced-patches-template.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "bd4b564fc0fc8f7ade8dcd41eb4aaaf59adad6ae",
   "upstreamCommitDate": "2024-11-05T19:16:51Z",
   "importStatus": "template",

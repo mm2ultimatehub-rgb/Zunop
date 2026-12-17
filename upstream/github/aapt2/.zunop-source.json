@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "aapt2",
   "remote": "https://github.com/ReVanced/aapt2.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "adb1d7acef11a67849b8a6204a824e271c4c1952",
   "upstreamCommitDate": "2026-04-05T22:19:21Z",
   "importStatus": "dependency",

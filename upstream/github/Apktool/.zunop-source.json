@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "Apktool",
   "remote": "https://github.com/ReVanced/Apktool.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "b80eb55dcb09251c62c53901798ffe07ccfd73ae",
   "upstreamCommitDate": "2026-06-17T14:00:27+02:00",
   "importStatus": "dependency",

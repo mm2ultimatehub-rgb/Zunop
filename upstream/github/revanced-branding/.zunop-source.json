@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-branding",
   "remote": "https://github.com/ReVanced/revanced-branding.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "73b3a5605e20f140994ecc08d232d6d921fa4bcf",
   "upstreamCommitDate": "2025-10-28T16:57:07+01:00",
   "importStatus": "branding-reference",

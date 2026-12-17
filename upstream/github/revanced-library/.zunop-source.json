@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-library",
   "remote": "https://github.com/ReVanced/revanced-library.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "c36b05859a90573d110049e181613e5ea2a955f0",
   "upstreamCommitDate": "2026-02-25T22:10:21Z",
   "importStatus": "active",

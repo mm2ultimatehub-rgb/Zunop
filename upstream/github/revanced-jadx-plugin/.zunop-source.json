@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-jadx-plugin",
   "remote": "https://github.com/ReVanced/revanced-jadx-plugin.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "fd27269d8761737d2dedb000b12f25608110f7ac",
   "upstreamCommitDate": "2026-05-21T00:14:03+01:00",
   "importStatus": "active",

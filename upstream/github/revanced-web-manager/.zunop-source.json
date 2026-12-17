@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-web-manager",
   "remote": "https://github.com/ReVanced/revanced-web-manager.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "345bb6bdc5ac9af0ba510ba1c38635f77438681e",
   "upstreamCommitDate": "2024-03-30T02:40:45+01:00",
   "importStatus": "active",

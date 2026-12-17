@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-website",
   "remote": "https://github.com/ReVanced/revanced-website.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "e3a68c4aa17653d0ddc9104c48dd9e325e7a5ec2",
   "upstreamCommitDate": "2026-03-24T12:44:38+03:00",
   "importStatus": "active",

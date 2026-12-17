@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "librespot-java",
   "remote": "https://github.com/ReVanced/librespot-java.git",
-  "checkedOutBranch": "dev",
+  "checkedOutRef": "dev",
   "commit": "90978c1ce60b40344e3a6f70dae560b9c9a8a818",
   "upstreamCommitDate": "2025-08-14T12:07:13+02:00",
   "importStatus": "dependency",

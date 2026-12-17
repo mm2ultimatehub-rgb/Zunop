@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-discord-bot",
   "remote": "https://github.com/ReVanced/revanced-discord-bot.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "4b75d76c177e246c8856f91e81bb3cdf9c24e51a",
   "upstreamCommitDate": "2024-06-14T21:17:34+02:00",
   "importStatus": "archived",

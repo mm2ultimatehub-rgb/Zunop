@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-invoice",
   "remote": "https://github.com/ReVanced/revanced-invoice.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "87fe1592ed4b4f94b306fdae9cff3f11b2817950",
   "upstreamCommitDate": "2025-12-14T21:38:50+01:00",
   "importStatus": "infrastructure",

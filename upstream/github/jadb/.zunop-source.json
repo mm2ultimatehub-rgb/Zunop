@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "jadb",
   "remote": "https://github.com/ReVanced/jadb.git",
-  "checkedOutBranch": "master",
+  "checkedOutRef": "master",
   "commit": "53d8e8cf31e60a53453139a1a4030e05cd365826",
   "upstreamCommitDate": "2025-05-26T08:30:44+02:00",
   "importStatus": "dependency",

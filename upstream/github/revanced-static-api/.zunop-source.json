@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-static-api",
   "remote": "https://github.com/ReVanced/revanced-static-api.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "64bc4d95ef7207d48a42056dc18f37c89ac794ac",
   "upstreamCommitDate": "2023-10-30T00:31:41+01:00",
   "importStatus": "archived",

@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-manager-downloaders-template",
   "remote": "https://github.com/ReVanced/revanced-manager-downloaders-template.git",
-  "checkedOutBranch": "dev",
+  "checkedOutRef": "dev",
   "commit": "14e7a50779268c1aad276b7bf1ec1c511f38a185",
   "upstreamCommitDate": "2025-12-14T21:36:07+01:00",
   "importStatus": "template",

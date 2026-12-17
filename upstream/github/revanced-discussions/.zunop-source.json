@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-discussions",
   "remote": "https://github.com/ReVanced/revanced-discussions.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "177babd077d5bc1d868fe3a4c0bc69f8d4176257",
   "upstreamCommitDate": "2025-07-02T08:40:48+02:00",
   "importStatus": "community",

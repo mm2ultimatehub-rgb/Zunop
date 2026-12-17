@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "gradle-semantic-release-plugin",
   "remote": "https://github.com/ReVanced/gradle-semantic-release-plugin.git",
-  "checkedOutBranch": "master",
+  "checkedOutRef": "master",
   "commit": "50d4b297c703a4947fbe0c349fe4dda6de887ea2",
   "upstreamCommitDate": "2025-05-13T17:39:40Z",
   "importStatus": "dependency",

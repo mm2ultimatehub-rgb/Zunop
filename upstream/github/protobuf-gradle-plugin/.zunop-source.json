@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "protobuf-gradle-plugin",
   "remote": "https://github.com/ReVanced/protobuf-gradle-plugin.git",
-  "checkedOutBranch": "master",
+  "checkedOutRef": "master",
   "commit": "4d2ccc9d92a7571264ede97f02376c5040bb7894",
   "upstreamCommitDate": "2026-03-17T16:17:10+01:00",
   "importStatus": "dependency",

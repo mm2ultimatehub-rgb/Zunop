@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "revanced-polling-api",
   "remote": "https://github.com/ReVanced/revanced-polling-api.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "39a64c3ff81342436eac7a9249ef7ebbd10ef0c4",
   "upstreamCommitDate": "2023-03-27T15:23:40-03:00",
   "importStatus": "archived",

@@ -3,7 +3,7 @@
   "owner": "ReVanced",
   "repository": "restore-missing-youtube-watch-history",
   "remote": "https://github.com/ReVanced/restore-missing-youtube-watch-history.git",
-  "checkedOutBranch": "main",
+  "checkedOutRef": "main",
   "commit": "06bc58a8dfa5c3ada0556b2dcb72062af3592825",
   "upstreamCommitDate": "2024-03-12T13:08:08+01:00",
   "importStatus": "archived",
