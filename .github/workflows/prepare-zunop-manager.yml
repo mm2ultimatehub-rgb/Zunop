@@ -1,0 +1,42 @@
+name: Prepare Zunop Android Manager
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/prepare-zunop-manager.py"
+      - ".github/workflows/prepare-zunop-manager.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-zunop-manager-main
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Zunop
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Prepare Zunop Manager fork
+        run: python3 tools/prepare-zunop-manager.py
+
+      - name: Commit Zunop Manager
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/manager
+          if git diff --cached --quiet; then
+            echo "Zunop Manager already prepared."
+            exit 0
+          fi
+          git commit -m "feat(android): create Zunop Manager fork"
+          git push origin HEAD:main
