@@ -235,7 +235,7 @@ if prefs.is_file():
     "# Zunop Android Manager — upstream origin\n\n"
     "This application directory is a modified fork of "
     "[ReVanced Manager](https://github.com/ReVanced/revanced-manager), imported from "
-    f"commit {origin.get('commit')} on branch {origin.get('checkedOutBranch')}.\n\n"
+    f"commit {origin.get('commit')} on branch {origin.get('checkedOutRef')}.\n\n"
     "The upstream project is licensed under GNU GPL v3.0. Its original LICENSE file "
     "is retained in this directory. Zunop modifications are distributed under the "
     "same license where the GPL applies. The full unmodified source snapshot remains "
