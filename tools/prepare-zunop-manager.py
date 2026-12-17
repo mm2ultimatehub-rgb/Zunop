@@ -225,7 +225,7 @@ if prefs.is_file():
     "product":"Zunop",
     "upstream":"https://github.com/ReVanced/revanced-manager",
     "upstreamCommit":origin.get("commit"),
-    "upstreamBranch":origin.get("checkedOutBranch"),
+    "upstreamBranch":origin.get("checkedOutRef"),
     "upstreamLicense":"GPL-3.0",
     "sourceSnapshot":"upstream/github/revanced-manager",
     "branding":"Original Zunop assets; non-GPL ReVanced brand assets excluded from this app copy."
