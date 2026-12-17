@@ -9,6 +9,19 @@ SOURCE = ROOT / "upstream" / "github" / "revanced-manager"
 TARGET = ROOT / "android" / "manager"
 marker = SOURCE / ".zunop-source.json"
 
+def ensure_room_schemas() -> None:
+    """Keep Room's exported schema directory aligned with the renamed Manager package."""
+    schemas = TARGET / "app" / "schemas"
+    upstream_dir = schemas / "app.revanced.manager.data.room.AppDatabase"
+    zunop_dir = schemas / "app.zunop.manager.data.room.AppDatabase"
+    if not upstream_dir.is_dir():
+        return
+    zunop_dir.mkdir(parents=True, exist_ok=True)
+    for schema in upstream_dir.glob("*.json"):
+        target_schema = zunop_dir / schema.name
+        if not target_schema.exists():
+            shutil.copy2(schema, target_schema)
+
 if not SOURCE.is_dir() or not marker.is_file():
     raise SystemExit("Missing upstream Manager snapshot; run tools/import-upstream.sh first.")
 if TARGET.exists():
