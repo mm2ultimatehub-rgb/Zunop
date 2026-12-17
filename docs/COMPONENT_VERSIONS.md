@@ -9,9 +9,9 @@ This file records the versions from the imported source snapshots and the first 
 | Zunop Android Manager | 0.1.0 | :app:assembleDebug; package, version, label and APK signature verified in CI | zunop-0.1.0.apk (debug-signed CI artifact) |
 | ReVanced CLI source component | 6.0.0 | Gradle build, tests, executable JAR entry-point check and runtime --version | revanced-cli-6.0.0-all.jar |
 | ReVanced Android patch bundle | 6.1.0 | :patches:buildAndroid; artifact presence check | patches-6.1.0.rvp |
-| ReVanced GmsCore companion | upstream source snapshot | Separate assembleRelease workflow; build job is independent of Manager | Separate companion APK variants when build succeeds |
+| ReVanced GmsCore companion | 25.09.32 | Separate MapboxUser and MapboxHuawei variants; package ID verified in CI | app.revanced.android.gms-250932000-user.apk and -hw.apk (unsigned CI artifacts) |
 
-The Manager APK, CLI JAR, patch bundle, Patcher source, and Library source have all completed their independent CI builds successfully. The GmsCore companion is built in a separate workflow and must not be treated as part of the Manager APK.
+The Manager APK, CLI JAR, patch bundle, Patcher source, and Library source have all completed their independent CI builds successfully. A full GmsCore matrix build also succeeded; the improved workflow now builds only the two non-root companion variants used by ReVanced's release pipeline.
 
 ## Patcher and Library version matrix
 
@@ -50,11 +50,11 @@ The definitive source list is SOURCES.lock.json; these rows are a concise view o
 
 ## GmsCore source version note
 
-The imported GmsCore root build derives app version metadata from Git tags and commit history. Zunop source snapshots deliberately omit the Git metadata directory; its separate CI workflow sets the same GRADLE_MICROG_VERSION_WITHOUT_GIT=1 environment flag used by the upstream CI workflow. That build output is a CI companion artifact, not a public signed release.
+The imported GmsCore root build derives app version metadata from Git tags and commit history. Zunop source snapshots deliberately omit the Git metadata directory; its CI workflow sets GRADLE_MICROG_VERSION_WITHOUT_GIT=1, matching upstream CI. The MapboxUser variant uses package ID app.revanced.android.gms and is intended for non-root installs; MapboxHuawei uses the Huawei-targeted resources. CI artifacts are unsigned and are not public releases.
 
 ## Release state
 
 - The Manager 0.1.0 APK produced so far is debug-signed for testing.
 - The CLI JAR and RVP patch bundle are source build artifacts, not Android apps.
 - A signed public Manager release requires the four repository Actions secrets documented in RELEASING.md.
-- GmsCore remains a separate APK family with its own package/signing requirements.
+- GmsCore remains a separate APK family. Its CI APKs are unsigned and require a dedicated GmsCore signing identity before public distribution.
