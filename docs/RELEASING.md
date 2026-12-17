@@ -8,7 +8,7 @@ The `Build Zunop Android Manager` workflow runs on Android Manager source change
 
 ## Signed public releases
 
-The `Verify Zunop Release Signing` workflow first smoke-tests the Gradle Release signing configuration with a throwaway CI-only key; that test key is deleted and is never used for a public release.
+The `Verify Zunop Release Signing` workflow smoke-tests the Gradle Release signing configuration with a throwaway CI-only key. The smoke test passed: the Release APK reported the Zunop package/version, `apksigner` verified its certificate, and the temporary key was deleted. That test key is never used for a public release.
 
 Use **Actions → Release Zunop Android Manager → Run workflow** and enter a semantic version such as `0.1.0`. The workflow builds `:app:assembleRelease`, checks the APK signature and Android application ID, builds the matching Android patch bundle, then creates a GitHub Release with both `zunop-VERSION.apk` and `patches-6.1.0.rvp` attached. Manager self-updates use the GitHub Releases API and select the APK asset; the RVP remains a separate file for local import.
 
