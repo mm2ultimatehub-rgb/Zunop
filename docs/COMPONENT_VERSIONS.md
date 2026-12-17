@@ -11,7 +11,7 @@ This file records the versions from the imported source snapshots and the first 
 | ReVanced Android patch bundle | 6.1.0 | :patches:buildAndroid; artifact presence check | patches-6.1.0.rvp |
 | ReVanced GmsCore companion | upstream base 25.09.32 | Separate MapboxUser and MapboxHuawei variants; package ID and versionCode 250932000 verified in CI; snapshot versionName is v0.0.0.250932 with -hw suffix on Huawei | app.revanced.android.gms-250932000-user.apk and -hw.apk (unsigned CI artifacts) |
 
-The Manager APK, CLI JAR, patch bundle, Patcher source, and Library source have all completed their independent CI builds successfully. A full GmsCore matrix build also succeeded; the improved workflow now builds only the two non-root companion variants used by ReVanced's release pipeline.
+The Manager APK, CLI JAR, patch bundle, Patcher source, and Library source have all completed their independent CI builds successfully. The patch-pipeline CI also applied a real package-name patch to a repository-owned Android fixture and verified the patched package ID and v1/v2/v3 signatures. A full GmsCore matrix build also succeeded; the improved workflow now builds only the two non-root companion variants used by ReVanced's release pipeline.
 
 ## Patcher and Library version matrix
 
