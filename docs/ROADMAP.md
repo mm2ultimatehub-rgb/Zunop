@@ -13,7 +13,7 @@
 - [ ] Build the unmodified upstream Manager as a separate baseline.
 - [x] Build the Zunop Android Manager debug APK in CI.
 - [x] Build the standalone ReVanced CLI and run its Gradle tests in CI.
-- [ ] Verify the GmsCore companion build and artifact independently.
+- [x] Build and verify the GmsCore User/Huawei companion APK variants independently.
 - [x] Record the core toolchain: JDK 17, Android SDK/compile SDK 36, Gradle 9.4.0, Kotlin 2.3.21 for the Manager.
 - [x] Add CI smoke builds and static source/migration checks.
 
@@ -39,7 +39,8 @@
 - [ ] Configure and verify the private release keystore secrets, then publish the first signed APK.
 - [ ] Generate an SBOM and a complete per-component license report.
 - [ ] Add reproducible release notes and source provenance to public releases.
-- [ ] Complete GmsCore companion build verification and document its signing/distribution requirements.
+- [x] Complete GmsCore companion build verification and document its signing/distribution requirements.
+- [ ] Configure a dedicated stable GmsCore signing key before publishing companion APKs.
 
 ## Release gate
 
