@@ -82,7 +82,8 @@ patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
 check("java -Djava.awt.headless=true" in patch_workflow,
       "CLI patch pipeline must enable headless Java resource processing.")
 check("tests/patch-fixture/**" in patch_workflow and
-      'Change package name' in patch_workflow,
+      'Change package name' in patch_workflow and
+      'Package name=app.zunop.patchfixture.repackaged' in patch_workflow,
       "CLI patch pipeline must exercise a patch against the owned fixture APK.")
 
 # Branding and palette.
