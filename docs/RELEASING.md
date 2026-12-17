@@ -8,7 +8,9 @@ The `Build Zunop Android Manager` workflow runs on Android Manager source change
 
 ## Signed public releases
 
-Use **Actions → Release Zunop Android Manager → Run workflow** and enter a semantic version such as `0.1.0`. The workflow builds `:app:assembleRelease`, checks the APK signature and Android application ID, then creates a GitHub Release with the APK attached. Manager self-updates use the GitHub Releases API for this repository.
+Use **Actions → Release Zunop Android Manager → Run workflow** and enter a semantic version such as `0.1.0`. The workflow builds `:app:assembleRelease`, checks the APK signature and Android application ID, builds the matching Android patch bundle, then creates a GitHub Release with both `zunop-VERSION.apk` and `patches-6.1.0.rvp` attached. Manager self-updates use the GitHub Releases API and select the APK asset; the RVP remains a separate file for local import.
+
+The patch bundle is currently attached without a PGP signature sidecar. Its build is reproducible in the repository CI, but the CLI verification workflow uses `--bypass-verification` for this artifact. Treat the RVP as a trusted repository release asset, not as a cryptographically signed patch bundle.
 
 The release workflow expects these repository Actions secrets:
 
@@ -25,4 +27,4 @@ The app module uses `app/gradle.properties` as its default version source. The m
 
 ## Release gate
 
-A public release is not created unless all signing secrets are present, the release APK exists, APK signature verification passes, and the APK reports application ID `app.zunop.manager`.
+A public release is not created unless all signing secrets are present, the release APK exists, APK signature verification passes, the APK reports application ID `app.zunop.manager`, and the Android patch bundle was successfully built.
