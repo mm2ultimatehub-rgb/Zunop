@@ -16,7 +16,7 @@ if [[ ! -f "$MANIFEST" ]]; then
   exit 1
 fi
 
-while IFS='|' read -r platform owner repository destination status; do
+while IFS='|' read -r platform owner repository destination status ref; do
   [[ -z "${platform:-}" || "$platform" == \#* ]] && continue
   [[ "$destination" == upstream/* ]] || { echo "Unsafe destination: $destination" >&2; exit 1; }
   [[ "$repository" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid repository: $repository" >&2; exit 1; }
@@ -27,28 +27,35 @@ while IFS='|' read -r platform owner repository destination status; do
     *) echo "Unsupported platform: $platform" >&2; exit 1 ;;
   esac
 
-  checkout="$WORK/$(printf '%s-%s' "$platform" "$repository" | tr '/ ' '__')"
-  submodules="$WORK/$(printf '%s-%s' "$platform" "$repository" | tr '/ ' '__').submodules"
-  echo "::group::Import $owner/$repository ($platform)"
+  checkout="$WORK/$(printf '%s-%s-%s' "$platform" "$repository" "${ref:-head}" | tr '/ ' '__')"
+  submodules="$WORK/$(printf '%s-%s-%s' "$platform" "$repository" "${ref:-head}" | tr '/ ' '__').submodules"
+  echo "::group::Import $owner/$repository ($platform, ${ref:-default branch})"
 
   # Do not recursively clone submodules: an upstream repository may point to a
   # private, removed, or unrelated third-party repository. Preserve .gitmodules
   # and record each gitlink so it can be reviewed and hydrated explicitly.
-  git clone --quiet --depth 1 "$remote" "$checkout"
+  if [[ -n "${ref:-}" ]]; then
+    git clone --quiet --depth 1 --branch "$ref" "$remote" "$checkout"
+  else
+    git clone --quiet --depth 1 "$remote" "$checkout"
+  fi
   git -C "$checkout" submodule status --recursive > "$submodules" 2>/dev/null || true
 
   commit="$(git -C "$checkout" rev-parse HEAD)"
   branch="$(git -C "$checkout" branch --show-current)"
+  if [[ -z "$branch" && -n "${ref:-}" ]]; then
+    branch="tag:$ref"
+  fi
   committed_at="$(git -C "$checkout" show -s --format=%cI HEAD)"
   mkdir -p "$destination"
   rm -rf "$destination"
   mkdir -p "$destination"
   rsync -a --delete --exclude='.git' "$checkout/" "$destination/"
 
-  python3 - "$destination/.zunop-source.json" "$submodules" "$checkout/.gitmodules" "$platform" "$owner" "$repository" "$remote" "$branch" "$commit" "$committed_at" "$status" <<'PY'
+  python3 - "$destination/.zunop-source.json" "$submodules" "$checkout/.gitmodules" "$platform" "$owner" "$repository" "$remote" "$branch" "$commit" "$committed_at" "$status" "${ref:-}" <<'PY'
 import configparser, json, pathlib, sys
 
-path, submodule_status_path, gitmodules_path, platform, owner, repo, remote, branch, commit, committed_at, status = sys.argv[1:]
+path, submodule_status_path, gitmodules_path, platform, owner, repo, remote, branch, commit, committed_at, status, ref = sys.argv[1:]
 status_by_path = {}
 status_file = pathlib.Path(submodule_status_path)
 if status_file.exists():
@@ -87,7 +94,7 @@ payload = {
     "owner": owner,
     "repository": repo,
     "remote": remote,
-    "checkedOutBranch": branch,
+    "checkedOutRef": ref or branch,
     "commit": commit,
     "upstreamCommitDate": committed_at,
     "importStatus": status,
@@ -100,7 +107,7 @@ with open(path, "w", encoding="utf-8") as f:
 PY
 
   submodule_count="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["submoduleReferences"]))' "$destination/.zunop-source.json")"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$platform" "$owner" "$repository" "$remote" "$branch" "$commit" "$status" "$submodule_count" >> "$REVISIONS"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$platform" "$owner" "$repository" "$remote" "$branch" "$commit" "$status" "${ref:-}" "$destination" "$submodule_count" >> "$REVISIONS"
   echo "::endgroup::"
 done < "$MANIFEST"
 
@@ -109,17 +116,18 @@ import json, pathlib, sys
 revisions, output = map(pathlib.Path, sys.argv[1:])
 sources = []
 for line in revisions.read_text(encoding="utf-8").splitlines():
-    platform, owner, repo, remote, branch, commit, status, submodule_count = line.split("\t")
+    platform, owner, repo, remote, branch, commit, status, ref, destination, submodule_count = line.split("\t")
     sources.append({
         "platform": platform,
         "owner": owner,
         "repository": repo,
         "remote": remote,
         "branch": branch,
+        "ref": ref or None,
         "commit": commit,
         "status": status,
         "submoduleReferenceCount": int(submodule_count),
-        "path": f"upstream/{platform}/{repo if repo != '.github' else 'dot-github'}"
+        "path": destination
     })
 payload = {
     "schemaVersion": 1,
@@ -129,5 +137,5 @@ payload = {
     "sources": sources
 }
 output.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"Imported {len(sources)} source repositories; recorded {payload['submoduleReferenceCount']} submodule references; wrote {output}.")
+print(f"Imported {len(sources)} source snapshots; recorded {payload['submoduleReferenceCount']} submodule references; wrote {output}.")
 PY

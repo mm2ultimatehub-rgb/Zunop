@@ -19,9 +19,9 @@ Zunop is an independent Android application, not a re-skin of the upstream brand
 
 ## 3. Source layout
 
-The importer snapshots repositories under `upstream/github/<repository>` and the official temporary patch mirror under `upstream/gitlab/revanced-patches`. Original tracked project files remain in their own directories. This avoids namespace collisions and makes source provenance auditable.
+The importer snapshots repositories under `upstream/github/<repository>`, the official temporary patch mirror under `upstream/gitlab/revanced-patches`, and exact tagged compatibility snapshots under `upstream/compatibility/`. Original tracked project files remain in their own directories. This avoids namespace collisions and makes source provenance auditable.
 
-`SOURCES.lock.json` records each fetched commit SHA, source URL, upstream branch, import status, and the count of declared Git submodules. Each imported source directory contains a `.zunop-source.json` file with its exact provenance and any declared submodule references.
+`SOURCES.lock.json` records each fetched commit SHA, source URL, upstream branch/ref, import status, and the count of declared Git submodules. Each imported source directory contains a `.zunop-source.json` file with its exact provenance and any declared submodule references.
 
 Source checkouts are shallow so unrelated Git history is not copied. The importer does **not** recursively clone Git submodules. A public upstream repository can declare a submodule pointing to a private, removed, or unrelated repository; one such inaccessible submodule stopped the first import attempt. Zunop therefore preserves each source's `.gitmodules` and gitlink metadata and records the submodule URL/commit separately. These external submodule contents are not represented as imported source until their access and license are independently verified.
 
@@ -30,7 +30,7 @@ Source checkouts are shallow so unrelated Git history is not copied. The importe
 1. Import and inventory every public repository in the ReVanced GitHub organization and the official temporary patch mirror.
 2. Review each source's license and any external submodule pointers.
 3. Read the actual Gradle module boundaries and dependency versions from the imported snapshots.
-4. Build the upstream Manager unchanged as a baseline.
+4. Build the upstream Manager unchanged as a baseline, resolving its patcher and library from the matching tagged sources.
 5. Create the Zunop product layer: application ID, icon, name, colors, onboarding, navigation, app/about screens, and update channel.
 6. Connect patcher and patch bundle versions through an explicit compatibility matrix.
 7. Add safe APK validation, cancellation, progress reporting, output verification, and signing.

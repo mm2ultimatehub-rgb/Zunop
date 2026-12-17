@@ -1,6 +1,6 @@
 # Upstream repository catalog
 
-Inventory captured from the public **ReVanced** GitHub organization on 17 December 2026, plus the project's own temporary official patches mirror. The GitHub organization query returned **46 repositories**. The complete import list is machine-readable in [`tools/upstream-sources.tsv`](../tools/upstream-sources.tsv).
+Inventory captured from the public **ReVanced** GitHub organization on 17 December 2026, plus the project's own temporary official patches mirror. The GitHub organization query returned **47 repositories**. The complete import list is machine-readable in [`tools/upstream-sources.tsv`](../tools/upstream-sources.tsv). Two extra compatibility snapshots are pinned to the dependency tags used by the imported Manager source, so the current source branches and the exact build inputs are both preserved.
 
 ## Primary Android patching stack
 
@@ -10,6 +10,15 @@ Inventory captured from the public **ReVanced** GitHub organization on 17 Decemb
 - `ReVanced/revanced-library` — shared patcher/runtime support code.
 - `ReVanced/revanced-manager-downloaders` — Manager downloader provider implementations.
 - `ReVanced/revanced-patches` (GitLab mirror) — current patch bundle source.
+
+## Exact dependency compatibility snapshots
+
+The imported Manager's version catalog sets `revanced-patcher = 22.0.2-dev.1` and `revanced-library = 4.0.0`. The source import therefore preserves those exact tags in addition to the default branches:
+
+- [Patcher v22.0.2-dev.1](https://github.com/ReVanced/revanced-patcher/tree/v22.0.2-dev.1) — source commit `d7f12ab77c205f9223169393714e751c85ad5e76`.
+- [Library v4.0.0](https://github.com/ReVanced/revanced-library/tree/v4.0.0) — source commit `299c63399c77f207291042a1abc3ba55374a2c64`.
+
+This prevents a later build from accidentally compiling the Manager against an incompatible patcher/library branch head.
 
 ## Companion and Android tooling
 
