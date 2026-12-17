@@ -54,17 +54,36 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build separate GmsCore release variants
+      - name: Build supported GmsCore companion variants
         run: |
           set -Eeuo pipefail
           chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
-          find . -path "*/build/outputs/apk/*/release/*.apk" -type f -print
+          ./gradlew --no-daemon --stacktrace \\
+            :play-services-core:assembleMapboxUser \\
+            :play-services-core:assembleMapboxHuawei
+          mkdir -p play-services-core/build/outputs/apk/zunop-release
+          cp play-services-core/build/outputs/apk/mapboxUser/release/*.apk play-services-core/build/outputs/apk/zunop-release/
+          cp play-services-core/build/outputs/apk/mapboxHuawei/release/*.apk play-services-core/build/outputs/apk/zunop-release/
 
-      - name: Upload GmsCore companion APKs
+      - name: Verify GmsCore package identities
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          APK_DIR="play-services-core/build/outputs/apk/zunop-release"
+          test "$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 2
+          for APK in "$APK_DIR"/*.apk; do
+            BADGING="$("$AAPT" dump badging "$APK")"
+            echo "$BADGING" | grep -F "name='app.revanced.android.gms'"
+            echo "Verified $(basename "$APK")"
+            sha256sum "$APK"
+          done
+
+      - name: Upload supported GmsCore companion APKs
         uses: actions/upload-artifact@v4
         with:
           name: zunop-gmscore-companion-apks
-          path: upstream/github/GmsCore/**/build/outputs/apk/**/release/*.apk
+          path: upstream/github/GmsCore/play-services-core/build/outputs/apk/zunop-release/*.apk
           if-no-files-found: error
           retention-days: 14
