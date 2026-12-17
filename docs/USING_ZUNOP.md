@@ -42,7 +42,7 @@ GmsCore is a separate companion APK for supported patches. It is not embedded in
 - Standard Android: use the `MapboxUser` variant (`*-user.apk`).
 - Huawei-targeted build: use the `MapboxHuawei` variant (`*-hw.apk`).
 
-The repository CI builds both variants and checks their package IDs. The CI APKs are unsigned; do not treat them as public installable releases or use them to update a previously signed GmsCore installation until they are signed with a dedicated, stable GmsCore key.
+The repository CI builds both variants and checks their package IDs. The CI APKs are unsigned; do not treat them as public installable releases or use them to update a previously signed GmsCore installation. Once the dedicated GmsCore signing secrets are configured, the separate **Release Zunop GmsCore Companion** workflow publishes signed User/Huawei variants.
 
 ## Current component artifacts
 
