@@ -91,9 +91,11 @@ check("versionCode='250932000'" in gms_workflow and
 patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
 check("java -Djava.awt.headless=true" in patch_workflow,
       "CLI patch pipeline must enable headless Java resource processing.")
-check('zunop-patch-test.bks' in patch_workflow and '-storetype BKS' in patch_workflow and
-      'org.bouncycastle.jce.provider.BouncyCastleProvider' in patch_workflow,
-      "CLI patch smoke test must create the BKS keystore format required by ReVanced Library.")
+check('zunop-patch-test.bks' in patch_workflow and
+      'GenerateZunopBks' in patch_workflow and
+      'ApkSigner.INSTANCE.newKeyStore(Set.of(entry))' in patch_workflow and
+      'keyStore.store(output, "changeit".toCharArray())' in patch_workflow,
+      "CLI patch smoke test must create a BKS keystore using ReVanced Library's own ApkSigner API.")
 check("tests/patch-fixture/**" in patch_workflow and
       'Change package name' in patch_workflow and
       'Package name=app.zunop.patchfixture.repackaged' in patch_workflow,
