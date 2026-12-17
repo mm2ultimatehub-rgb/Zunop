@@ -30,3 +30,21 @@ The app module uses `app/gradle.properties` as its default version source. The m
 ## Release gate
 
 A public release is not created unless all signing secrets are present, the release APK exists, APK signature verification passes, the APK reports application ID `app.zunop.manager`, and the Android patch bundle was successfully built.
+
+
+## Separate GmsCore companion releases
+
+GmsCore has its own Android package, services, and upgrade-signing identity. It must not be signed with the Zunop Manager keystore.
+
+Use **Actions → Release Zunop GmsCore Companion → Run workflow** only after a dedicated, persistent GmsCore signing key has been created and the corresponding secrets are configured:
+
+| Secret | Expected value |
+|---|---|
+| `GMSCORE_KEYSTORE` | Base64-encoded JKS keystore for the GmsCore application |
+| `GMSCORE_KEYSTORE_PASSWORD` | GmsCore keystore password |
+| `GMSCORE_KEY_ALIAS` | Alias of the GmsCore signing key |
+| `GMSCORE_KEY_PASSWORD` | Password for the GmsCore signing key |
+
+The companion workflow builds the supported User and Huawei variants, signs each APK with that separate key, verifies the package ID `app.revanced.android.gms` and APK signature, then publishes a separate `gmscore-v25.09.32` release. Keep the same GmsCore signing identity for every future upgrade; otherwise Android will reject updates over an existing installation.
+
+The unsigned APKs from the ordinary GmsCore CI build are for build inspection only. Do not install them as updates or distribute them as public releases.
