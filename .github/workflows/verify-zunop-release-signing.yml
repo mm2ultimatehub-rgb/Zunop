@@ -1,0 +1,94 @@
+name: Verify Zunop Release Signing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/manager/app/build.gradle.kts"
+      - "android/manager/app/gradle.properties"
+      - ".github/workflows/release-zunop-android.yml"
+      - ".github/workflows/verify-zunop-release-signing.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: verify-zunop-release-signing
+  cancel-in-progress: true
+
+jobs:
+  release-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: android/manager
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      KEYSTORE_PASSWORD: changeit
+      KEYSTORE_ENTRY_ALIAS: zunop-ci-test
+      KEYSTORE_ENTRY_PASSWORD: changeit
+
+    steps:
+      - name: Checkout Zunop
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
+
+      - name: Create ephemeral CI signing key
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test ! -e app/keystore.jks
+          keytool -genkeypair -keystore app/keystore.jks \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_ENTRY_PASSWORD" \
+            -alias "$KEYSTORE_ENTRY_ALIAS" -dname "CN=Zunop CI Test" \
+            -keyalg RSA -keysize 2048 -validity 3650
+          keytool -list -keystore app/keystore.jks -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEYSTORE_ENTRY_ALIAS" >/dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build signed Release variant
+        run: |
+          set -Eeuo pipefail
+          chmod +x ./gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          APK="app/build/outputs/apk/release/zunop-0.1.0.apk"
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "name='app.zunop.manager'"
+          "$AAPT" dump badging "$APK" | grep -F "versionName='0.1.0'"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/signature.txt"
+          grep -F "CN=Zunop CI Test" "$RUNNER_TEMP/signature.txt"
+          sha256sum "$APK"
+
+      - name: Remove ephemeral signing key
+        if: always()
+        run: rm -f app/keystore.jks
