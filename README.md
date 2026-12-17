@@ -2,17 +2,30 @@
 
 **An independent, open-source Android patching workspace.**
 
-Zunop is being built as a branded Android manager and a single, traceable source workspace for the upstream components it depends on. It is not an official ReVanced product and is not affiliated with ReVanced, Google, YouTube, or microG.
+Zunop is a branded Android Manager and a traceable source workspace for the open-source components it uses. It is not an official ReVanced product and is not affiliated with ReVanced, Google, YouTube, or microG.
 
-> **Bootstrap status:** repository structure and upstream importer are being established. The upstream source snapshot is populated by the GitHub Actions workflow after this bootstrap commit. Until that workflow completes, the `upstream/` folders are not yet present.
+## Current build status
+
+- **Android Manager:** the Zunop fork builds successfully as a debug APK, version `0.1.0`, package `app.zunop.manager`. CI checks its package name, version, app label, and APK signature.
+- **ReVanced CLI:** the standalone CLI builds and its Gradle tests pass. CI produces a runnable all-in-one JAR for desktop/CI use.
+- **GmsCore:** retained as a separate Android companion project. It is built and released separately from the Manager; its current CI build is being validated.
+- **Public signed Android release:** not published yet. The debug APK is test-only and uses the Android debug signing key. A public release requires the private JKS signing secrets listed in [Android Manager build instructions](android/manager/README.md).
+
+The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50106891323). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592).
+
+## Source workspace
+
+The source importer has populated 50 snapshots: 47 public GitHub repositories from the ReVanced organization, the official temporary GitLab patches mirror, and two tagged compatibility snapshots for the Manager's Patcher and Library dependencies.
+
+Twenty-three upstream Git submodule references are recorded with their URLs and commit pointers. Their contents are not cloned automatically: private, unavailable, or separately licensed submodules must be reviewed before inclusion.
 
 ## Project goals
 
 - A standalone Android app branded **Zunop**, with its own application ID, icon, navigation, settings, and release process.
 - A modular patching engine based on compatible open-source components.
 - A patch catalogue with package/version compatibility checks and clear patch descriptions.
-- Safe APK workflow: inspect, select patches, patch, verify output, sign with a user-controlled key, and export.
-- Optional companion services kept separate from the manager app where Android package boundaries require it.
+- A safe APK workflow: inspect, select patches, patch, verify output, sign with a user-controlled key, and export.
+- Companion services kept separate where Android package boundaries require it.
 - A single repository containing source snapshots, provenance, notices, build guidance, and Zunop-owned code.
 
 ## Repository layout
@@ -23,30 +36,32 @@ Zunop/
 ├── branding/                    # Original Zunop identity and assets
 ├── docs/                        # Architecture, source inventory, roadmap
 ├── licenses/                    # Aggregated licensing guidance and notices
-├── tools/                       # Reproducible source import utilities
+├── tools/                       # Reproducible source import and verification
 ├── upstream/
+│   ├── compatibility/            # Pinned versions used by the Manager
 │   ├── github/                  # Snapshots of public ReVanced GitHub repositories
-│   └── gitlab/                  # Official temporary GitLab mirror(s)
+│   └── gitlab/                  # Official temporary patches mirror
 ├── SOURCES.lock.json            # Exact imported commits and detected license files
-└── .github/workflows/           # Source import and CI automation
+└── .github/workflows/           # Import, verification, build, and release CI
 ```
 
-Each upstream project is kept in its own directory. Its original license, copyright notices, README, and source files are retained. Zunop-specific changes must be clearly marked in the changed files and tracked in the source lock.
+Each upstream project is kept in its own directory. Original licenses, copyright notices, README files, and source files are retained. Zunop-specific changes must be clearly marked and tracked.
 
 ## First setup
 
-1. Open **Actions → Import upstream source snapshots** and check the first run. The workflow is also started by the bootstrap commit and runs weekly.
-2. Confirm that `SOURCES.lock.json` lists each upstream repository and the exact commit imported.
-3. Review `docs/UPSTREAM_CATALOG.md` and `licenses/README.md` before redistributing any build.
-4. The first Zunop Android Manager fork is now in android/manager. The first build and engine integration are being validated; this repository is not yet a ready-to-install APK.
+1. Review [the upstream catalog](docs/UPSTREAM_CATALOG.md) and [licensing policy](licenses/README.md).
+2. Open **Actions → Import upstream source snapshots** to refresh the source tree (also runs weekly).
+3. Use **Actions → Build Zunop Android Manager** to create a debug APK for testing.
+4. Configure the private JKS signing secrets before dispatching **Actions → Release Zunop Android Manager**.
 
 ## Legal and attribution
 
-This is a source aggregation workspace, not a relicensing of upstream projects. Licenses differ by component. Do not assume that one license applies to the entire tree. See [Licensing](licenses/README.md) and [Upstream catalog](docs/UPSTREAM_CATALOG.md). Zunop uses its own name and original branding; upstream logos and marks are not used as Zunop product branding.
+This is a source aggregation workspace, not a relicensing of upstream projects. Licenses differ by component; do not assume one license applies to the entire tree. See [Licensing](licenses/README.md) and [Upstream catalog](docs/UPSTREAM_CATALOG.md). Zunop uses original branding and does not reuse the upstream non-GPL ReVanced logo assets as Zunop product branding.
 
 ## Development
 
 - Import sources: `bash tools/import-upstream.sh`
+- Verify the Android fork: `python3 tools/verify-zunop-manager.py`
 - Source list: `tools/upstream-sources.tsv`
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Component integration: [docs/COMPONENT_INTEGRATION.md](docs/COMPONENT_INTEGRATION.md)
