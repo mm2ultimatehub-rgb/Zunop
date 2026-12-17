@@ -1,0 +1,32 @@
+name: Verify Zunop Android Manager
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/manager/**"
+      - "tools/verify-zunop-manager.py"
+      - ".github/workflows/verify-zunop-manager.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Zunop
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Zunop Android source
+        run: python3 tools/verify-zunop-manager.py
+
+      - name: Check Python tooling syntax
+        run: python3 -m compileall -q tools
