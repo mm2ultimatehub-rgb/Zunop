@@ -85,6 +85,11 @@ The About screen uses local Zunop information and links to the Zunop repository;
 - Static Manager checks: `tools/verify-zunop-manager.py`
 - Debug CI APK: `.github/workflows/build-zunop-android.yml`
 - Manual signed APK release: `.github/workflows/release-zunop-android.yml`
+- CLI source build and tests: `.github/workflows/build-zunop-cli.yml`
+- Android patch bundle build: `.github/workflows/build-zunop-patches.yml`
+- GmsCore companion APK build: `.github/workflows/build-zunop-gmscore.yml`
+- Exact Patcher/Library tag source builds: `.github/workflows/build-zunop-engine-sources.yml`
+- Toolchain and component versions: [COMPONENT_VERSIONS.md](COMPONENT_VERSIONS.md)
 - Standalone CLI JAR: `.github/workflows/build-zunop-cli.yml`
 - Separate GmsCore companion APKs: `.github/workflows/build-zunop-gmscore.yml`
 - Android patch bundle: `.github/workflows/build-zunop-patches.yml`
