@@ -40,7 +40,18 @@ To publish a signed companion release, use **Actions → Release Zunop GmsCore C
 | `GMSCORE_KEY_ALIAS` | Alias in the GmsCore keystore |
 | `GMSCORE_KEY_PASSWORD` | Private-key entry password |
 
-Encode the dedicated key locally with `base64 -w 0 gmscore-release-key.jks`. Keep the same GmsCore key for every subsequent update. Never commit the JKS, passwords, or encoded value.
+Create the dedicated key locally (the command prompts for passwords):
+
+```bash
+keytool -genkeypair -v -storetype JKS \
+  -keystore gmscore-release-key.jks \
+  -alias zunop-gmscore -keyalg RSA -keysize 4096 \
+  -validity 10000 -dname "CN=Zunop GmsCore Release"
+keytool -list -v -keystore gmscore-release-key.jks -alias zunop-gmscore
+base64 -w 0 gmscore-release-key.jks
+```
+
+Save the Base64 output as `GMSCORE_KEYSTORE` and the two prompted passwords and alias in their matching Actions secrets. Back up the original JKS securely offline. Keep the same GmsCore key for every subsequent update; losing or replacing it means Android will reject updates over the existing package. Never commit the JKS, passwords, or encoded value.
 
 The imported GmsCore source snapshot currently targets base version `25.09.32`; the release workflow rejects other version inputs until a newer snapshot is imported and reviewed. The release creates a separate `gmscore-vVERSION` tag and publishes the User and Huawei APKs.
 
