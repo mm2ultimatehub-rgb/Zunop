@@ -1,0 +1,151 @@
+name: Release Zunop GmsCore Companion
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Upstream GmsCore base version"
+        required: true
+        default: "25.09.32"
+        type: string
+      prerelease:
+        description: "Publish as a prerelease"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-zunop-gmscore
+  cancel-in-progress: false
+
+jobs:
+  build-sign-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GRADLE_MICROG_VERSION_WITHOUT_GIT: "1"
+      VERSION: ${{ inputs.version }}
+      GMSCORE_KEYSTORE: ${{ secrets.GMSCORE_KEYSTORE }}
+      GMSCORE_KEYSTORE_PASSWORD: ${{ secrets.GMSCORE_KEYSTORE_PASSWORD }}
+      GMSCORE_KEY_ALIAS: ${{ secrets.GMSCORE_KEY_ALIAS }}
+      GMSCORE_KEY_PASSWORD: ${{ secrets.GMSCORE_KEY_PASSWORD }}
+    defaults:
+      run:
+        working-directory: upstream/github/GmsCore
+
+    steps:
+      - name: Checkout Zunop sources
+        uses: actions/checkout@v4
+
+      - name: Validate companion signing secrets
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [ "$VERSION" != "25.09.32" ]; then
+            echo "This source snapshot currently builds GmsCore 25.09.32, not $VERSION." >&2
+            exit 1
+          fi
+          for name in GMSCORE_KEYSTORE GMSCORE_KEYSTORE_PASSWORD GMSCORE_KEY_ALIAS GMSCORE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "Required GmsCore signing secret is missing: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Prepare dedicated GmsCore keystore
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          KEYSTORE_FILE="$RUNNER_TEMP/zunop-gmscore.jks"
+          printf '%s' "$GMSCORE_KEYSTORE" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          keytool -list -keystore "$KEYSTORE_FILE"             -storepass "$GMSCORE_KEYSTORE_PASSWORD"             -alias "$GMSCORE_KEY_ALIAS" >/dev/null
+          echo "GMSCORE_KEYSTORE_FILE=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build User and Huawei companion variants
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace             :play-services-core:assembleMapboxUser             :play-services-core:assembleMapboxHuawei
+          mkdir -p "$GITHUB_WORKSPACE/gmscore-release-assets"
+          cp play-services-core/build/outputs/apk/mapboxUser/release/*.apk             "$GITHUB_WORKSPACE/gmscore-release-assets/"
+          cp play-services-core/build/outputs/apk/mapboxHuawei/release/*.apk             "$GITHUB_WORKSPACE/gmscore-release-assets/"
+
+      - name: Sign and verify companion APKs
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          OUT="$GITHUB_WORKSPACE/gmscore-release-assets"
+          shopt -s nullglob
+          INPUTS=("$OUT"/*.apk)
+          test "${#INPUTS[@]}" -eq 2
+          for INPUT in "${INPUTS[@]}"; do
+            "$AAPT" dump badging "$INPUT" | grep -F "name='app.revanced.android.gms'"
+            "$AAPT" dump badging "$INPUT" | grep -F "versionCode='250932000'"
+            case "$(basename "$INPUT")" in
+              *-user.apk) VARIANT="user" ;;
+              *-hw.apk) VARIANT="huawei" ;;
+              *) echo "Unexpected GmsCore variant: $INPUT" >&2; exit 1 ;;
+            esac
+            SIGNED="$OUT/zunop-gmscore-$VARIANT-$VERSION.apk"
+            "$APKSIGNER" sign               --ks "$GMSCORE_KEYSTORE_FILE"               --ks-key-alias "$GMSCORE_KEY_ALIAS"               --ks-pass env:GMSCORE_KEYSTORE_PASSWORD               --key-pass env:GMSCORE_KEY_PASSWORD               --out "$SIGNED" "$INPUT"
+            "$APKSIGNER" verify --verbose --print-certs "$SIGNED"
+            "$AAPT" dump badging "$SIGNED" | grep -F "name='app.revanced.android.gms'"
+            rm -f "$INPUT"
+          done
+          test -s "$OUT/zunop-gmscore-user-$VERSION.apk"
+          test -s "$OUT/zunop-gmscore-huawei-$VERSION.apk"
+          sha256sum "$OUT"/*.apk
+
+      - name: Publish GmsCore GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gmscore-v${{ inputs.version }}
+          name: Zunop GmsCore v${{ inputs.version }}
+          target_commitish: main
+          generate_release_notes: true
+          prerelease: ${{ inputs.prerelease }}
+          fail_on_unmatched_files: true
+          files: |
+            gmscore-release-assets/zunop-gmscore-user-${{ inputs.version }}.apk
+            gmscore-release-assets/zunop-gmscore-huawei-${{ inputs.version }}.apk
+
+      - name: Remove temporary signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/zunop-gmscore.jks"
+          rm -rf "$GITHUB_WORKSPACE/gmscore-release-assets"
