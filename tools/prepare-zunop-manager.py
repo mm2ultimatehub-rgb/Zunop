@@ -9,6 +9,27 @@ SOURCE = ROOT / "upstream" / "github" / "revanced-manager"
 TARGET = ROOT / "android" / "manager"
 marker = SOURCE / ".zunop-source.json"
 
+def ensure_zunop_version() -> None:
+    """Replace only the untouched upstream app version with Zunop's first version."""
+    path = TARGET / "app" / "gradle.properties"
+    if not path.is_file():
+        return
+    content = path.read_text(encoding="utf-8")
+    match = re.search(r"(?m)^version\\s*=\\s*(.*?)\\s*$", content)
+    if match is None:
+        content = content.rstrip() + "\\nversion = 0.1.0\\n"
+    elif match.group(1) in {"2.6.1", "unspecified"}:
+        content = re.sub(r"(?m)^version\\s*=.*$", "version = 0.1.0", content, count=1)
+    path.write_text(content, encoding="utf-8")
+
+def ensure_zunop_release_asset_name() -> None:
+    """Ensure the inherited semantic-release config attaches Zunop APK names."""
+    path = TARGET / "app" / ".releaserc"
+    if path.is_file():
+        content = path.read_text(encoding="utf-8")
+        content = content.replace("revanced-manager*.apk?(.asc)", "zunop*.apk?(.asc)")
+        path.write_text(content, encoding="utf-8")
+
 def ensure_room_schemas() -> None:
     """Keep Room's exported schema directory aligned with the renamed Manager package."""
     schemas = TARGET / "app" / "schemas"
@@ -27,7 +48,9 @@ if not SOURCE.is_dir() or not marker.is_file():
 if TARGET.exists():
     if (TARGET / ".zunop-fork.json").is_file():
         ensure_room_schemas()
-        print("Zunop Manager already prepared; Room schemas verified.")
+        ensure_zunop_version()
+        ensure_zunop_release_asset_name()
+        print("Zunop Manager already prepared; Room schemas and release metadata verified.")
         raise SystemExit(0)
     raise SystemExit(f"Refusing to overwrite {TARGET}")
 
