@@ -112,8 +112,7 @@ class ReVancedAPI(
             val candidates = releases.filterNot(ZunopGitHubRelease::draft)
             val release = candidates.firstOrNull {
                 it.prerelease == preferPrerelease && it.hasApk()
-            } ?: candidates.firstOrNull(ZunopGitHubRelease::hasApk)
-                ?: error("No Zunop APK release is available yet.")
+            } ?: error("No matching Zunop APK release is available yet.")
             release.toZunopAsset()
         }
     }
@@ -131,13 +130,13 @@ class ReVancedAPI(
         }
 
     suspend fun getPatchesUpdate() =
-        request<ReVancedAsset>("patches\${prefs.usePatchesPrereleases.prereleaseString()}")
+        request<ReVancedAsset>("patches${prefs.usePatchesPrereleases.prereleaseString()}")
 
     suspend fun getPatchesHistory(apiUrl: String, prerelease: Boolean) =
-        request<List<ReVancedAssetHistory>>(apiUrl, defaultApiVersion, "patches/history\${prerelease.prereleaseString()}")
+        request<List<ReVancedAssetHistory>>(apiUrl, defaultApiVersion, "patches/history${prerelease.prereleaseString()}")
 
     suspend fun getDownloaderUpdate() =
-        request<ReVancedAsset>("manager/downloaders\${prefs.useDownloaderPrerelease.prereleaseString()}")
+        request<ReVancedAsset>("manager/downloaders${prefs.useDownloaderPrerelease.prereleaseString()}")
 
     suspend fun getContributors() = request<List<ReVancedGitRepository>>("contributors")
 
