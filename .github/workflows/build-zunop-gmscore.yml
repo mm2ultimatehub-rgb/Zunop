@@ -73,9 +73,12 @@ jobs:
           test -n "$AAPT"
           APK_DIR="play-services-core/build/outputs/apk/zunop-release"
           test "$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 2
+          test -n "$(find "$APK_DIR" -maxdepth 1 -type f -name '*-user.apk' -print -quit)"
+          test -n "$(find "$APK_DIR" -maxdepth 1 -type f -name '*-hw.apk' -print -quit)"
           for APK in "$APK_DIR"/*.apk; do
             BADGING="$("$AAPT" dump badging "$APK")"
             echo "$BADGING" | grep -F "name='app.revanced.android.gms'"
+            echo "$BADGING" | grep -F "versionName='25.09.32"
             echo "Verified $(basename "$APK")"
             sha256sum "$APK"
           done
