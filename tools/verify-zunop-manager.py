@@ -85,6 +85,9 @@ check(":play-services-core:assembleMapboxUser" in gms_workflow and
       "GmsCore workflow must build the supported User and Huawei variants.")
 check("name='app.revanced.android.gms'" in gms_workflow,
       "GmsCore workflow must verify the patch-required package ID.")
+check("versionCode='250932000'" in gms_workflow and
+      "versionName='v0.0.0.250932" in gms_workflow,
+      "GmsCore workflow must verify the deterministic no-Git source version.")
 patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
 check("java -Djava.awt.headless=true" in patch_workflow,
       "CLI patch pipeline must enable headless Java resource processing.")
