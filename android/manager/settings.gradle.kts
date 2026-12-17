@@ -17,7 +17,10 @@ dependencyResolutionManagement {
             name = "githubPackages"
             // A repository must be specified for some reason. "registry" is a dummy.
             url = uri("https://maven.pkg.github.com/revanced/registry")
-            credentials(PasswordCredentials::class)
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR").orEmpty()
+                password = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN").orEmpty()
+            }
         }
     }
 }
