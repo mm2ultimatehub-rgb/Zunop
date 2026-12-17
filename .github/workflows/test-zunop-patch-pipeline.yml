@@ -55,7 +55,7 @@ jobs:
       - name: Install Android SDK components
         run: |
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platforms;android-35" "platforms;android-36" "build-tools;34.0.0" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platforms;android-35" "platforms;android-36" "build-tools;34.0.0" "build-tools;35.0.0" "build-tools;36.0.0"
 
       - name: Build Android patch bundle
         working-directory: upstream/gitlab/revanced-patches
@@ -101,6 +101,7 @@ jobs:
           CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
           KEYSTORE="$RUNNER_TEMP/zunop-patch-test.jks"
           OUTPUT="$RUNNER_TEMP/zunop-patch-fixture-patched.apk"
+          trap 'rm -f "$KEYSTORE" "$OUTPUT"' EXIT
           keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit -keypass changeit -alias zunop-test -dname "CN=Zunop Patch Test" -keyalg RSA -keysize 2048 -validity 3650
           java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "packageName=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT" "$FIXTURE_APK"
           test -s "$OUTPUT"
