@@ -91,6 +91,9 @@ check("versionCode='250932000'" in gms_workflow and
 patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
 check("java -Djava.awt.headless=true" in patch_workflow,
       "CLI patch pipeline must enable headless Java resource processing.")
+check('zunop-patch-test.bks' in patch_workflow and '-storetype BKS' in patch_workflow and
+      'org.bouncycastle.jce.provider.BouncyCastleProvider' in patch_workflow,
+      "CLI patch smoke test must create the BKS keystore format required by ReVanced Library.")
 check("tests/patch-fixture/**" in patch_workflow and
       'Change package name' in patch_workflow and
       'Package name=app.zunop.patchfixture.repackaged' in patch_workflow,
