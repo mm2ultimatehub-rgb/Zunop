@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "app.zunop.patchfixture"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "app.zunop.patchfixture"
