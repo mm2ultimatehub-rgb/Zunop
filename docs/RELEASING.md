@@ -21,7 +21,7 @@ The release workflow expects these repository Actions secrets:
 
 Do not add the raw keystore file, passwords, or encoded value to the Git repository. The workflow writes the keystore only to the temporary CI runner, verifies the resulting APK, and deletes the temporary file even if a later step fails.
 
-The app module uses `app/gradle.properties` as its default version source. The manual release workflow passes the requested version as a Gradle project property so the version name, version code, output filename, and release tag match.
+The app module uses `app/gradle.properties` as its default version source. The manual release workflow updates that file in the temporary runner checkout to the requested version before building, so the version name, version code, output filename, and release tag match.
 
 ## Release gate
 
