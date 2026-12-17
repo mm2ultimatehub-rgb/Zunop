@@ -99,10 +99,34 @@ jobs:
           set -Eeuo pipefail
           RVP="$(find upstream/gitlab/revanced-patches/patches/build/libs -maxdepth 1 -type f -name '*.rvp' -print -quit)"
           CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
-          KEYSTORE="$RUNNER_TEMP/zunop-patch-test.jks"
+          KEYSTORE="$RUNNER_TEMP/zunop-patch-test.bks"
           OUTPUT="$RUNNER_TEMP/zunop-patch-fixture-patched.apk"
-          trap 'rm -f "$KEYSTORE" "$OUTPUT"' EXIT
-          keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit -keypass changeit -alias zunop-test -dname "CN=Zunop Patch Test" -keyalg RSA -keysize 2048 -validity 3650
+          GENERATOR="$RUNNER_TEMP/GenerateZunopBks.java"
+          trap 'rm -f "$KEYSTORE" "$OUTPUT" "$GENERATOR" "$RUNNER_TEMP/GenerateZunopBks.class"' EXIT
+          cat > "$GENERATOR" <<'JAVA'
+          import app.revanced.library.ApkSigner;
+          import java.io.FileOutputStream;
+          import java.security.KeyStore;
+          import java.util.Date;
+          import java.util.Set;
+
+          public final class GenerateZunopBks {
+              public static void main(String[] args) throws Exception {
+                  if (args.length != 1) throw new IllegalArgumentException("Expected output BKS path");
+                  var pair = ApkSigner.INSTANCE.newPrivateKeyCertificatePair(
+                      "Zunop Patch Test",
+                      new Date(System.currentTimeMillis() + 3650L * 24 * 60 * 60 * 1000)
+                  );
+                  var entry = new ApkSigner.KeyStoreEntry("zunop-test", "changeit", pair);
+                  KeyStore keyStore = ApkSigner.INSTANCE.newKeyStore(Set.of(entry));
+                  try (FileOutputStream output = new FileOutputStream(args[0])) {
+                      keyStore.store(output, "changeit".toCharArray());
+                  }
+              }
+          }
+          JAVA
+          javac -cp "$CLI" -d "$RUNNER_TEMP" "$GENERATOR"
+          java -cp "$CLI:$RUNNER_TEMP" GenerateZunopBks "$KEYSTORE"
           java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "Package name=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT" "$FIXTURE_APK"
           test -s "$OUTPUT"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
