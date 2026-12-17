@@ -51,6 +51,12 @@ The repository CI builds both variants and checks their package IDs. The CI APKs
 - Patches: patches-6.1.0.rvp; local source import supported by the Manager.
 - GmsCore: separate `app.revanced.android.gms` User/Huawei CI variants; unsigned pending a dedicated companion signing key.
 
+## CI patch smoke test
+
+The repository-owned fixture test passed in [GitHub Actions run 50116395702](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50116395702). CI built a small Android app with package ID `app.zunop.patchfixture`, loaded the current RVP with the CLI, applied **Change package name**, and produced an APK whose package ID was `app.zunop.patchfixture.repackaged`. The output passed Android APK signature checks for v1, v2, and v3. The test creates a short-lived BKS signing key in the CI runner and deletes it after the test.
+
+This is an actual patch-and-sign smoke test of the CLI and patch bundle on a repository-owned fixture. It does not yet prove every patch works, nor does it replace testing the Manager's full workflow on a legally obtained target APK.
+
 ## Compatibility validation note
 
-The RVP file was built successfully, and the CLI's list-patches command loaded it and enumerated 223 distinct patch names. That local listing test used the CLI's bypass-verification flag because this CI artifact did not include a PGP signature/provenance sidecar. It verifies bundle parsing, not cryptographic authenticity of the RVP artifact. The new patch-pipeline workflow repeats this compatibility check automatically.
+The CLI's list-patches command loaded the RVP and enumerated 223 distinct patch names. The CI test used the CLI's `--bypass-verification` flag because the current RVP artifact does not include a PGP signature/provenance sidecar. This verifies bundle parsing and patch application, not cryptographic authenticity of the RVP itself.
