@@ -1,0 +1,97 @@
+name: Verify Zunop Patch Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "upstream/gitlab/revanced-patches/**"
+      - "upstream/github/revanced-cli/**"
+      - "upstream/compatibility/revanced-patcher-v22.0.2-dev.1/**"
+      - "upstream/compatibility/revanced-library-v4.0.0/**"
+      - ".github/workflows/test-zunop-patch-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: test-zunop-patch-pipeline
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ORG_GRADLE_PROJECT_githubPackagesUsername: ${{ github.actor }}
+      ORG_GRADLE_PROJECT_githubPackagesPassword: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout Zunop sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build Android patch bundle
+        working-directory: upstream/gitlab/revanced-patches
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :patches:buildAndroid --no-daemon --stacktrace
+
+      - name: Build CLI and unit tests
+        working-directory: upstream/github/revanced-cli
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Verify bundle through the built CLI
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          RVP="$(find upstream/gitlab/revanced-patches/patches/build/libs -maxdepth 1 -type f -name '*.rvp' -print -quit)"
+          CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
+          test -s "$RVP"
+          test -s "$CLI"
+          java -jar "$CLI" list-patches --patches "$RVP" --bypass-verification \\
+            --filter-package-name=com.google.android.youtube --packages --versions --options \\
+            > "$RUNNER_TEMP/youtube-patches.txt"
+          grep -F "Name: GmsCore support" "$RUNNER_TEMP/youtube-patches.txt"
+          grep -F "Package name: com.google.android.youtube" "$RUNNER_TEMP/youtube-patches.txt"
+          grep -F "Default: app.revanced" "$RUNNER_TEMP/youtube-patches.txt"
+          grep -F "20.40.45" "$RUNNER_TEMP/youtube-patches.txt"
+          echo "Patch bundle and CLI integration passed."
+          sha256sum "$RVP" "$CLI"
+
+      - name: Upload integration-verified patch bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: zunop-verified-patch-pipeline
+          path: |
+            upstream/gitlab/revanced-patches/patches/build/libs/*.rvp
+            upstream/github/revanced-cli/build/libs/*all.jar
+          if-no-files-found: error
+          retention-days: 14
