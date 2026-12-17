@@ -58,7 +58,7 @@ APK/resource tools such as Apktool, aapt2, ARSCLib, smali, multidexlib2, and jad
 
 `upstream/github/GmsCore/` is a separate Android companion project. It has its own application ID, manifest, signing identity, permissions, services, and release lifecycle. It must be built and distributed as a separate APK when a supported patched app requires it; merging it into the Manager APK would break Android package and installation boundaries.
 
-The `Build Zunop GmsCore Companion` workflow follows the upstream CI approach, sets `GRADLE_MICROG_VERSION_WITHOUT_GIT=1` because snapshots intentionally omit Git history, and builds the separate release variants. This CI run is being checked independently from the Manager build.
+The `Build Zunop GmsCore Companion` workflow sets `GRADLE_MICROG_VERSION_WITHOUT_GIT=1` because snapshots intentionally omit Git history. It builds only `:play-services-core:assembleMapboxUser` and `:play-services-core:assembleMapboxHuawei`, following the upstream release variant selection rather than generating every map/target combination. Both APKs must report package ID `app.revanced.android.gms`. The User variant matches the default `gmsCoreVendorGroupId=app.revanced` patch option; the Huawei variant includes the Huawei-targeted resources. These are unsigned CI artifacts: GmsCore must be signed with its own stable key before redistribution or upgrade installs.
 
 ## API boundary
 
@@ -90,8 +90,6 @@ The About screen uses local Zunop information and links to the Zunop repository;
 - GmsCore companion APK build: `.github/workflows/build-zunop-gmscore.yml`
 - Exact Patcher/Library tag source builds: `.github/workflows/build-zunop-engine-sources.yml`
 - Toolchain and component versions: [COMPONENT_VERSIONS.md](COMPONENT_VERSIONS.md)
-- Standalone CLI JAR: `.github/workflows/build-zunop-cli.yml`
-- Separate GmsCore companion APKs: `.github/workflows/build-zunop-gmscore.yml`
-- Android patch bundle: `.github/workflows/build-zunop-patches.yml`
+- CLI/RVP end-to-end compatibility check: `.github/workflows/test-zunop-patch-pipeline.yml`
 
 A component is considered integrated only after its API/ABI and version compatibility are verified in a build. Merely having its source directory in this repository does not mean it is already linked into the Android runtime.
