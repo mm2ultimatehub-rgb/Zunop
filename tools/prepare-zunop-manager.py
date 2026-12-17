@@ -13,7 +13,8 @@ if not SOURCE.is_dir() or not marker.is_file():
     raise SystemExit("Missing upstream Manager snapshot; run tools/import-upstream.sh first.")
 if TARGET.exists():
     if (TARGET / ".zunop-fork.json").is_file():
-        print("Zunop Manager already prepared; no changes made.")
+        ensure_room_schemas()
+        print("Zunop Manager already prepared; Room schemas verified.")
         raise SystemExit(0)
     raise SystemExit(f"Refusing to overwrite {TARGET}")
 
