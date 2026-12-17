@@ -27,7 +27,7 @@
 
 ## Milestone 3 — patch workflow
 - [ ] Validate the full Manager patch workflow against a legally obtained user APK.
-- [ ] Run the CLI patch smoke test against the repository-owned Android fixture.
+- [x] Run the CLI patch smoke test against the repository-owned Android fixture: apply Change package name, verify the resulting application ID, and validate APK signatures.
 - [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
 - [ ] Test background patch execution, cancellation, progress, and recoverable errors.
 - [ ] Test patched APK structural integrity and signature verification after signing.
