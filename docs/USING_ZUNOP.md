@@ -37,15 +37,20 @@ Before installing an output APK, verify that it belongs to the expected package 
 
 ## Companion app note
 
-GmsCore is a separate companion APK for supported patches. It is not embedded in the Zunop Manager APK. The GmsCore CI workflow builds its own variants; wait for that workflow to complete successfully before treating a companion APK as available.
+GmsCore is a separate companion APK for supported patches. It is not embedded in the Zunop Manager APK. The `GmsCore support` patch option defaults to vendor group ID `app.revanced`, so the patched app expects the package `app.revanced.android.gms`.
+
+- Standard Android: use the `MapboxUser` variant (`*-user.apk`).
+- Huawei-targeted build: use the `MapboxHuawei` variant (`*-hw.apk`).
+
+The repository CI builds both variants and checks their package IDs. The CI APKs are unsigned; do not treat them as public installable releases or use them to update a previously signed GmsCore installation until they are signed with a dedicated, stable GmsCore key.
 
 ## Current component artifacts
 
 - Manager test APK: Zunop 0.1.0, debug-signed.
 - CLI: ReVanced CLI 6.0.0 shaded JAR; its runtime still identifies itself as ReVanced CLI.
 - Patches: patches-6.1.0.rvp; local source import supported by the Manager.
-- GmsCore: separate companion build; not yet marked as released here.
+- GmsCore: separate `app.revanced.android.gms` User/Huawei CI variants; unsigned pending a dedicated companion signing key.
 
 ## Compatibility validation note
 
-The RVP file was built successfully, and the CLI's list-patches command loaded it and enumerated 223 distinct patch names. That local listing test used the CLI's bypass-verification flag because this CI artifact did not include an upstream signature/provenance sidecar. It verifies bundle parsing, not cryptographic authenticity of the RVP artifact.
+The RVP file was built successfully, and the CLI's list-patches command loaded it and enumerated 223 distinct patch names. That local listing test used the CLI's bypass-verification flag because this CI artifact did not include a PGP signature/provenance sidecar. It verifies bundle parsing, not cryptographic authenticity of the RVP artifact. The new patch-pipeline workflow repeats this compatibility check automatically.
