@@ -11,7 +11,7 @@ This file records the versions from the imported source snapshots and the first 
 | ReVanced Android patch bundle | 6.1.0 | :patches:buildAndroid; artifact presence check | patches-6.1.0.rvp |
 | ReVanced GmsCore companion | upstream source snapshot | Separate assembleRelease workflow; build job is independent of Manager | Separate companion APK variants when build succeeds |
 
-The Manager APK and CLI JAR were successfully built and verified. The patch bundle build also completed successfully. The GmsCore companion is built in a separate workflow and must not be treated as part of the Manager APK.
+The Manager APK, CLI JAR, patch bundle, Patcher source, and Library source have all completed their independent CI builds successfully. The GmsCore companion is built in a separate workflow and must not be treated as part of the Manager APK.
 
 ## Patcher and Library version matrix
 
