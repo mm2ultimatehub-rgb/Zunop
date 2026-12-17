@@ -5,7 +5,8 @@
 - [x] Inventory all public repositories returned by the ReVanced organization search.
 - [x] Identify the official temporary patches mirror from the upstream status repository.
 - [x] Add an importer that preserves source files and provenance.
-- [ ] Complete the first automated source import and review the generated source lock.
+- [x] Complete the first automated source import and review the generated source lock.
+- [x] Create a separately branded Android Manager fork under android/manager.
 
 ## Milestone 1 — buildable baseline
 - [ ] Build the imported Manager without Zunop changes.
@@ -15,8 +16,8 @@
 - [ ] Add CI smoke builds and unit tests.
 
 ## Milestone 2 — Zunop product identity
-- [ ] Change app name, application ID, launcher icon, splash, and deep links.
-- [ ] Replace upstream branding in user-facing surfaces with original Zunop assets.
+- [x] Change app name, application ID, launcher icon, splash, and deep links.
+- [x] Replace upstream branding in user-facing surfaces with original Zunop assets.
 - [ ] Build the dark-turquoise Zunop design system and navigation.
 - [ ] Add About, licenses, update channel, and diagnostic screens.
 
