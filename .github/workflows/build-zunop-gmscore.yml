@@ -78,7 +78,8 @@ jobs:
           for APK in "$APK_DIR"/*.apk; do
             BADGING="$("$AAPT" dump badging "$APK")"
             echo "$BADGING" | grep -F "name='app.revanced.android.gms'"
-            echo "$BADGING" | grep -F "versionName='25.09.32"
+            echo "$BADGING" | grep -F "versionCode='250932000'"
+            echo "$BADGING" | grep -F "versionName='v0.0.0.250932"
             echo "Verified $(basename "$APK")"
             sha256sum "$APK"
           done
