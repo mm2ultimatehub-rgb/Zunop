@@ -65,6 +65,8 @@ This is a source aggregation workspace, not a relicensing of upstream projects. 
 - Source list: `tools/upstream-sources.tsv`
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Component integration: [docs/COMPONENT_INTEGRATION.md](docs/COMPONENT_INTEGRATION.md)
+- Signed releases: [docs/RELEASING.md](docs/RELEASING.md)
+- Component integration: [docs/COMPONENT_INTEGRATION.md](docs/COMPONENT_INTEGRATION.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Brand rules: [branding/IDENTITY.md](branding/IDENTITY.md)
 
