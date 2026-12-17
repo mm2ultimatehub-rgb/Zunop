@@ -1,69 +1,49 @@
-# Zunop Android releases
+# Zunop releases
 
-The debug build and signed release are separate workflows.
+Zunop has two separately signed Android packages and two separate release channels. A successful CI build is not the same thing as a distributable public release.
 
-## Debug builds
+## Android Manager
 
-The `Build Zunop Android Manager` workflow runs on Android Manager source changes and uploads a short-lived `zunop-debug-apk` artifact. It is a CI/test build, not a public Release.
+The `Build Zunop Android Manager` workflow uploads a short-lived `zunop-debug-apk` artifact for installation and testing. It is signed with the CI debug certificate and must not be treated as the public release APK.
 
-## Signed public releases
+The `Verify Zunop Release Signing` workflow checks the Gradle Release signing configuration with a disposable CI-only key. This proves the Release build can be signed and verified; the temporary key is not used for public distribution.
 
-The `Verify Zunop Release Signing` workflow smoke-tests the Gradle Release signing configuration with a throwaway CI-only key. The smoke test passed: the Release APK reported the Zunop package/version, `apksigner` verified its certificate, and the temporary key was deleted. That test key is never used for a public release.
+To publish a Manager release, use **Actions → Release Zunop Android Manager → Run workflow** and enter a semantic version such as `0.1.0`. The workflow builds `:app:assembleRelease`, verifies the package ID, version and APK signature, builds the matching Android patch bundle, and attaches both assets to a GitHub Release.
 
-Use **Actions → Release Zunop Android Manager → Run workflow** and enter a semantic version such as `0.1.0`. The workflow builds `:app:assembleRelease`, checks the APK signature and Android application ID, builds the matching Android patch bundle, then creates a GitHub Release with both `zunop-VERSION.apk` and `patches-6.1.0.rvp` attached. Manager self-updates use the GitHub Releases API and select the APK asset; the RVP remains a separate file for local import.
-
-The patch bundle is currently attached without a PGP signature sidecar. Its build is reproducible in the repository CI, but the CLI verification workflow uses `--bypass-verification` for this artifact. Treat the RVP as a trusted repository release asset, not as a cryptographically signed patch bundle.
-
-The release workflow expects these repository Actions secrets:
+Configure these repository Actions secrets first:
 
 | Secret | Expected value |
 |---|---|
-| `KEYSTORE` | Base64-encoded bytes of the JKS/keystore file |
+| `KEYSTORE` | Base64-encoded bytes of the JKS keystore |
 | `KEYSTORE_PASSWORD` | Keystore password |
-| `KEY_ALIAS` | Alias of the signing key |
-| `KEY_PASSWORD` | Password for the signing key |
+| `KEY_ALIAS` | Signing key alias |
+| `KEY_PASSWORD` | Private-key entry password |
 
-Do not add the raw keystore file, passwords, or encoded value to the Git repository. The workflow writes the keystore only to the temporary CI runner, verifies the resulting APK, and deletes the temporary file even if a later step fails.
+Encode the JKS locally with `base64 -w 0 my-release-key.jks`. Never commit the keystore, passwords, or encoded value to Git. The workflow writes the key only to the temporary runner and removes it when the job finishes.
 
-The app module uses `app/gradle.properties` as its default version source. The manual release workflow updates that file in the temporary runner checkout to the requested version before building, so the version name, version code, output filename, and release tag match.
+The generated RVP patch bundle is attached separately from the APK. It currently has no PGP signature sidecar; the repository CI reproduces it, but the CLI smoke test bypasses cryptographic patch-bundle verification. Treat it as a trusted repository release asset, not as a cryptographically signed patch bundle.
 
-## Signed GmsCore companion releases
+## GmsCore companion
 
-GmsCore is a separate Android application with package ID `app.revanced.android.gms`. Do **not** reuse the Zunop Manager keystore for it. Create or retain a dedicated, stable JKS key for the GmsCore package; Android only accepts an in-place update when the signing identity matches the installed package.
+GmsCore is a separate Android application with package ID `app.revanced.android.gms`. It must remain separate from the Manager APK and must use its own persistent signing identity. **Do not reuse the Zunop Manager keystore.** Android requires the same signing identity for future in-place updates of this package.
 
-The manual workflow is **Actions → Release Zunop GmsCore Companion → Run workflow**. It builds the supported User and Huawei variants, signs both APKs, checks the package ID and version code, verifies the APK signatures with `apksigner`, and publishes them under a separate `gmscore-vVERSION` tag.
+The ordinary `Build Zunop GmsCore Companion` workflow builds the supported User and Huawei variants, checks package ID `app.revanced.android.gms` and versionCode `250932000`, and uploads the APKs as CI artifacts. Those artifacts are unsigned build outputs for inspection only; do not distribute them or use them to update an installed companion app.
 
-Configure these additional repository Actions secrets before dispatching the GmsCore release:
+The build workflow also signs temporary copies with an ephemeral CI-only JKS key and verifies both signatures using `apksigner`. This is a signing-mechanics smoke test only. The ephemeral certificate is not stable and must never be used for public releases or upgrades.
+
+To publish a signed companion release, use **Actions → Release Zunop GmsCore Companion → Run workflow** after creating and safely storing a dedicated GmsCore JKS key. Configure these additional repository Actions secrets:
 
 | Secret | Expected value |
 |---|---|
-| `GMSCORE_KEYSTORE` | Base64-encoded bytes of the dedicated GmsCore JKS file |
+| `GMSCORE_KEYSTORE` | Base64-encoded bytes of the dedicated GmsCore JKS |
 | `GMSCORE_KEYSTORE_PASSWORD` | GmsCore keystore password |
 | `GMSCORE_KEY_ALIAS` | Alias in the GmsCore keystore |
-| `GMSCORE_KEY_PASSWORD` | Password for the GmsCore private-key entry |
+| `GMSCORE_KEY_PASSWORD` | Private-key entry password |
 
-Encode the existing GmsCore JKS locally with `base64 -w 0 gmscore-release-key.jks` and save the output as `GMSCORE_KEYSTORE`. The private key and passwords must never be committed to the repository. The unsigned CI artifacts are for build verification only; they are not the files to distribute or use to update an installed companion app.
+Encode the dedicated key locally with `base64 -w 0 gmscore-release-key.jks`. Keep the same GmsCore key for every subsequent update. Never commit the JKS, passwords, or encoded value.
 
-The imported GmsCore snapshot currently targets base version `25.09.32`; the release workflow rejects other version inputs until a newer source snapshot is imported and reviewed.
+The imported GmsCore source snapshot currently targets base version `25.09.32`; the release workflow rejects other version inputs until a newer snapshot is imported and reviewed. The release creates a separate `gmscore-vVERSION` tag and publishes the User and Huawei APKs.
 
-## Release gate
+## Release readiness
 
-A public release is not created unless all signing secrets are present, the release APK exists, APK signature verification passes, the APK reports application ID `app.zunop.manager`, and the Android patch bundle was successfully built.
-
-
-## Separate GmsCore companion releases
-
-GmsCore has its own Android package, services, and upgrade-signing identity. It must not be signed with the Zunop Manager keystore.
-
-Use **Actions → Release Zunop GmsCore Companion → Run workflow** only after a dedicated, persistent GmsCore signing key has been created and the corresponding secrets are configured:
-
-| Secret | Expected value |
-|---|---|
-| `GMSCORE_KEYSTORE` | Base64-encoded JKS keystore for the GmsCore application |
-| `GMSCORE_KEYSTORE_PASSWORD` | GmsCore keystore password |
-| `GMSCORE_KEY_ALIAS` | Alias of the GmsCore signing key |
-| `GMSCORE_KEY_PASSWORD` | Password for the GmsCore signing key |
-
-The companion workflow builds the supported User and Huawei variants, signs each APK with that separate key, verifies the package ID `app.revanced.android.gms` and APK signature, then publishes a separate `gmscore-v25.09.32` release. Keep the same GmsCore signing identity for every future upgrade; otherwise Android will reject updates over an existing installation.
-
-The unsigned APKs from the ordinary GmsCore CI build are for build inspection only. Do not install them as updates or distribute them as public releases.
+No public signed Zunop Manager or GmsCore release should be announced until the matching permanent signing secrets are configured, the manual release workflow passes, and the resulting APKs are independently checked. A compile, a debug APK, or an ephemeral-key CI smoke test alone does not satisfy this release gate.
