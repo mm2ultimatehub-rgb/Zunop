@@ -130,3 +130,11 @@ node_modules/
 local.properties
 
 .cxx
+
+# Signing material: never commit release or test keystores.
+app/keystore.jks
+*.jks
+*.bks
+*.keystore
+*.p12
+*.pfx
