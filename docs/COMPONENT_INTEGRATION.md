@@ -58,7 +58,7 @@ APK/resource tools such as Apktool, aapt2, ARSCLib, smali, multidexlib2, and jad
 
 `upstream/github/GmsCore/` is a separate Android companion project. It has its own application ID, manifest, signing identity, permissions, services, and release lifecycle. It must be built and distributed as a separate APK when a supported patched app requires it; merging it into the Manager APK would break Android package and installation boundaries.
 
-The `Build Zunop GmsCore Companion` workflow sets `GRADLE_MICROG_VERSION_WITHOUT_GIT=1` because snapshots intentionally omit Git history. It builds only `:play-services-core:assembleMapboxUser` and `:play-services-core:assembleMapboxHuawei`, following the upstream release variant selection rather than generating every map/target combination. Both APKs must report package ID `app.revanced.android.gms` and versionCode `250932000`. Because the imported snapshot has no Git tags, the CI versionName is `v0.0.0.250932` (with `-hw` on the Huawei flavor). The User variant matches the default `gmsCoreVendorGroupId=app.revanced` patch option; the Huawei variant includes the Huawei-targeted resources. These are unsigned CI artifacts: GmsCore must be signed with its own stable key before redistribution or upgrade installs.
+The `Build Zunop GmsCore Companion` workflow sets `GRADLE_MICROG_VERSION_WITHOUT_GIT=1` because snapshots intentionally omit Git history. It builds only `:play-services-core:assembleMapboxUser` and `:play-services-core:assembleMapboxHuawei`, following the upstream release variant selection rather than generating every map/target combination. Both APKs must report package ID `app.revanced.android.gms` and versionCode `250932000`. Because the imported snapshot has no Git tags, the CI versionName is `v0.0.0.250932` (with `-hw` on the Huawei flavor). The User variant matches the default `gmsCoreVendorGroupId=app.revanced` patch option; the Huawei variant includes the Huawei-targeted resources. The ordinary CI outputs are unsigned. The separate `.github/workflows/release-zunop-gmscore.yml` workflow signs both with four dedicated GmsCore Actions secrets, checks the signatures, and publishes a separate GmsCore GitHub Release.
 
 ## API boundary
 
@@ -88,6 +88,7 @@ The About screen uses local Zunop information and links to the Zunop repository;
 - CLI source build and tests: `.github/workflows/build-zunop-cli.yml`
 - Android patch bundle build: `.github/workflows/build-zunop-patches.yml`
 - GmsCore companion APK build: `.github/workflows/build-zunop-gmscore.yml`
+- Dedicated signed GmsCore release: `.github/workflows/release-zunop-gmscore.yml`
 - Exact Patcher/Library tag source builds: `.github/workflows/build-zunop-engine-sources.yml`
 - Toolchain and component versions: [COMPONENT_VERSIONS.md](COMPONENT_VERSIONS.md)
 - CLI/RVP end-to-end compatibility check: `.github/workflows/test-zunop-patch-pipeline.yml`
