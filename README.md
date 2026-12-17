@@ -9,9 +9,10 @@ Zunop is a branded Android Manager and a traceable source workspace for the open
 - **Android Manager:** the Zunop fork builds successfully as a debug APK, version `0.1.0`, package `app.zunop.manager`. CI checks its package name, version, app label, and APK signature.
 - **ReVanced CLI:** the standalone CLI builds and its Gradle tests pass. CI produces a runnable all-in-one JAR for desktop/CI use.
 - **GmsCore:** the focused `MapboxUser` and `MapboxHuawei` companion builds both pass. Both APKs report package ID `app.revanced.android.gms` and version code `250932000`; CI artifacts remain unsigned and need a dedicated stable key before public distribution.
+- **Release signing smoke test:** passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50114610740) using a disposable CI-only key; the produced Release APK was verified and the key was deleted.
 - **Public signed Android release:** not published yet. The debug APK is test-only and uses the Android debug signing key. A public release requires the private JKS signing secrets listed in [Android Manager build instructions](android/manager/README.md).
 
-The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50106891323). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592). The curated GmsCore User/Huawei build passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115154959).
+The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115587684). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592). The curated GmsCore User/Huawei build passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115154959).
 
 ## Source workspace
 
