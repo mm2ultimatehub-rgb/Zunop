@@ -19,7 +19,7 @@ Zunop is being built as a branded Android manager and a single, traceable source
 
 ```text
 Zunop/
-├── app/                         # Zunop-owned Android app (next implementation phase)
+├── android/manager/             # Zunop-branded Android Manager fork
 ├── branding/                    # Original Zunop identity and assets
 ├── docs/                        # Architecture, source inventory, roadmap
 ├── licenses/                    # Aggregated licensing guidance and notices
@@ -38,7 +38,7 @@ Each upstream project is kept in its own directory. Its original license, copyri
 1. Open **Actions → Import upstream source snapshots** and check the first run. The workflow is also started by the bootstrap commit and runs weekly.
 2. Confirm that `SOURCES.lock.json` lists each upstream repository and the exact commit imported.
 3. Review `docs/UPSTREAM_CATALOG.md` and `licenses/README.md` before redistributing any build.
-4. The Android app and engine integration are the next phase; this repository is not yet a ready-to-install APK.
+4. The first Zunop Android Manager fork is now in android/manager. The first build and engine integration are being validated; this repository is not yet a ready-to-install APK.
 
 ## Legal and attribution
 
