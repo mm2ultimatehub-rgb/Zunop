@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "android/manager/**"
+      - "tools/verify-zunop-manager.py"
       - ".github/workflows/build-zunop-android.yml"
   workflow_dispatch:
 
@@ -29,6 +30,9 @@ jobs:
     steps:
       - name: Checkout Zunop
         uses: actions/checkout@v4
+
+      - name: Verify Zunop Android source and migration schemas
+        run: python3 ../../tools/verify-zunop-manager.py
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
