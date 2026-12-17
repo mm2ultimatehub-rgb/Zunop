@@ -8,6 +8,7 @@ on:
       - "upstream/github/revanced-cli/**"
       - "upstream/compatibility/revanced-patcher-v22.0.2-dev.1/**"
       - "upstream/compatibility/revanced-library-v4.0.0/**"
+      - "tests/patch-fixture/**"
       - ".github/workflows/test-zunop-patch-pipeline.yml"
   workflow_dispatch:
 
@@ -54,7 +55,7 @@ jobs:
       - name: Install Android SDK components
         run: |
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" --install "platforms;android-35" "platforms;android-36" "build-tools;34.0.0" "build-tools;36.0.0"
 
       - name: Build Android patch bundle
         working-directory: upstream/gitlab/revanced-patches
@@ -68,7 +69,17 @@ jobs:
           chmod +x ./gradlew
           ./gradlew build --no-daemon --stacktrace
 
-      - name: Verify bundle through the built CLI
+      - name: Build a small legal Android fixture
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          chmod +x upstream/github/GmsCore/gradlew
+          upstream/github/GmsCore/gradlew -p tests/patch-fixture :app:assembleDebug --no-daemon --stacktrace
+          FIXTURE_APK="$(find tests/patch-fixture/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -s "$FIXTURE_APK"
+          echo "FIXTURE_APK=$FIXTURE_APK" >> "$GITHUB_ENV"
+
+      - name: Verify patch bundle compatibility through the CLI
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -76,15 +87,37 @@ jobs:
           CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
           test -s "$RVP"
           test -s "$CLI"
-          java -jar "$CLI" list-patches --patches "$RVP" --bypass-verification \
+          java -Djava.awt.headless=true -jar "$CLI" list-patches --patches "$RVP" --bypass-verification \
             --filter-package-name=com.google.android.youtube --packages --versions --options \
             > "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Name: GmsCore support" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Package name: com.google.android.youtube" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Default: app.revanced" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "20.40.45" "$RUNNER_TEMP/youtube-patches.txt"
-          echo "Patch bundle and CLI integration passed."
-          sha256sum "$RVP" "$CLI"
+
+      - name: Apply and verify a real patch on the fixture APK
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          RVP="$(find upstream/gitlab/revanced-patches/patches/build/libs -maxdepth 1 -type f -name '*.rvp' -print -quit)"
+          CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
+          KEYSTORE="$RUNNER_TEMP/zunop-patch-test.jks"
+          OUTPUT="$RUNNER_TEMP/zunop-patch-fixture-patched.apk"
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass changeit -keypass changeit \
+            -alias zunop-test -dname "CN=Zunop Patch Test" -keyalg RSA -keysize 2048 -validity 3650
+          java -Djava.awt.headless=true -jar "$CLI" patch \
+            --patches "$RVP" --bypass-verification --exclusive \
+            --enable "Change package name" \
+            --options "Package name=app.zunop.patchfixture.repackaged" \
+            --keystore "$KEYSTORE" --keystore-password changeit \
+            --keystore-entry-alias zunop-test --keystore-entry-password changeit \
+            --out "$OUTPUT" "$FIXTURE_APK"
+          test -s "$OUTPUT"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$OUTPUT" | grep -F "name='app.zunop.patchfixture.repackaged'"
+          "$APKSIGNER" verify --verbose "$OUTPUT"
+          sha256sum "$FIXTURE_APK" "$OUTPUT"
 
       - name: Upload integration-verified patch bundle
         uses: actions/upload-artifact@v4
