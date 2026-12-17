@@ -7,33 +7,40 @@
 - [x] Add an importer that preserves source files and provenance.
 - [x] Complete the first automated source import and review the generated source lock.
 - [x] Create a separately branded Android Manager fork under android/manager.
+- [x] Preserve compatibility-tag source snapshots and external submodule references.
 
 ## Milestone 1 — buildable baseline
-- [ ] Build the imported Manager without Zunop changes.
-- [ ] Build the patcher, CLI, and patches independently.
-- [ ] Record JDK, Android SDK, Gradle, Kotlin, and SDK requirements.
-- [ ] Verify companion GmsCore independently.
-- [ ] Add CI smoke builds and unit tests.
+- [ ] Build the unmodified upstream Manager as a separate baseline.
+- [x] Build the Zunop Android Manager debug APK in CI.
+- [x] Build the standalone ReVanced CLI and run its Gradle tests in CI.
+- [ ] Verify the GmsCore companion build and artifact independently.
+- [x] Record the core toolchain: JDK 17, Android SDK/compile SDK 36, Gradle 9.4.0, Kotlin 2.3.21 for the Manager.
+- [x] Add CI smoke builds and static source/migration checks.
 
 ## Milestone 2 — Zunop product identity
 - [x] Change app name, application ID, launcher icon, splash, and deep links.
 - [x] Replace upstream branding in user-facing surfaces with original Zunop assets.
-- [ ] Build the dark-turquoise Zunop design system and navigation.
-- [ ] Add About, licenses, update channel, and diagnostic screens.
+- [x] Apply Zunop dark-turquoise design tokens while retaining Material 3 Expressive components and motion.
+- [x] Give the Manager its own About metadata and GitHub Releases update channel.
+- [x] Keep the inherited open-source license information accessible.
+- [ ] Add a Zunop-specific diagnostic/support screen.
 
 ## Milestone 3 — patch workflow
-- [ ] Version-compatible patch catalogue and search/filter.
-- [ ] APK inspection and package/version verification.
-- [ ] Background patch execution with cancellation and progress.
-- [ ] Output integrity checks and user-controlled signing.
-- [ ] Clear logs and recoverable error states.
+- [ ] Validate the full patch workflow against a legally obtained test APK.
+- [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
+- [ ] Test background patch execution, cancellation, progress, and recoverable errors.
+- [ ] Test patched APK structural integrity and signature verification after signing.
+- [ ] Review downloader providers and their source compatibility as separate modules.
 
 ## Milestone 4 — release quality
-- [ ] Automated tests and APK build.
-- [ ] SBOM and per-component license report.
-- [ ] Reproducible release notes and provenance.
-- [ ] Signed APK release with signing secrets stored only in GitHub Actions secrets.
+- [x] Automated Android debug build, package/version checks, and debug signature verification.
+- [x] CLI build and tests in CI.
+- [x] Add a manual signed Android Release workflow with keystore secrets kept in GitHub Actions.
+- [ ] Configure and verify the private release keystore secrets, then publish the first signed APK.
+- [ ] Generate an SBOM and a complete per-component license report.
+- [ ] Add reproducible release notes and source provenance to public releases.
+- [ ] Complete GmsCore companion build verification and document its signing/distribution requirements.
 
 ## Release gate
 
-No APK is called ready until the app builds from this repository, the patch flow is tested on a legal test APK, signature verification passes, and the source/license inventory is complete.
+The debug APK is for testing only. A public release is not ready until the private release key is configured, the signed APK passes identity/signature checks, and the patch workflow has been tested on a legal test APK. Source presence or a successful compile alone does not mean every upstream component has been functionally integrated.
