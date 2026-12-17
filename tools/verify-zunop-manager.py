@@ -44,7 +44,7 @@ check("revanced-manager" not in gradle + manifest, "Old upstream deep-link schem
 # the API subproject is versioned separately.
 app_version = read(APP / "app/gradle.properties")
 release_config = read(APP / "app/.releaserc")
-check(bool(re.search(r"(?m)^version\\s*=\\s*\\d+\\.\\d+\\.\\d+", app_version)),
+check(bool(re.search(r"(?m)^version\s*=\s*\d+\.\d+\.\d+", app_version)),
       "Zunop app module must have a semantic version.")
 check("zunop*.apk?(.asc)" in release_config,
       "Semantic release must attach Zunop APK names.")
