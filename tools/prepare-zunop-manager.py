@@ -15,11 +15,11 @@ def ensure_zunop_version() -> None:
     if not path.is_file():
         return
     content = path.read_text(encoding="utf-8")
-    match = re.search(r"(?m)^version\\s*=\\s*(.*?)\\s*$", content)
+    match = re.search(r"(?m)^version\s*=\s*(.*?)\s*$", content)
     if match is None:
-        content = content.rstrip() + "\\nversion = 0.1.0\\n"
+        content = content.rstrip() + "\nversion = 0.1.0\n"
     elif match.group(1) in {"2.6.1", "unspecified"}:
-        content = re.sub(r"(?m)^version\\s*=.*$", "version = 0.1.0", content, count=1)
+        content = re.sub(r"(?m)^version\s*=.*$", "version = 0.1.0", content, count=1)
     path.write_text(content, encoding="utf-8")
 
 def ensure_zunop_release_asset_name() -> None:
