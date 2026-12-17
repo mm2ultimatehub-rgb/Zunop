@@ -30,7 +30,7 @@
 - [x] Run the CLI patch smoke test against the repository-owned Android fixture: apply Change package name, verify the resulting application ID, and validate APK signatures.
 - [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
 - [ ] Test background patch execution, cancellation, progress, and recoverable errors.
-- [ ] Test patched APK structural integrity and signature verification after signing.
+- [x] Verify patched fixture APK package identity and v1/v2/v3 signature integrity after signing.
 - [ ] Review downloader providers and their source compatibility as separate modules.
 
 ## Milestone 4 — release quality
