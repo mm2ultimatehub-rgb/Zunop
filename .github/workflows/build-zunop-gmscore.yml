@@ -58,8 +58,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace \\
-            :play-services-core:assembleMapboxUser \\
+          ./gradlew --no-daemon --stacktrace \
+            :play-services-core:assembleMapboxUser \
             :play-services-core:assembleMapboxHuawei
           mkdir -p play-services-core/build/outputs/apk/zunop-release
           cp play-services-core/build/outputs/apk/mapboxUser/release/*.apk play-services-core/build/outputs/apk/zunop-release/
