@@ -30,6 +30,10 @@ Archived projects are imported as **historical reference snapshots**, not assume
 
 The GitHub repository `ReVanced/where-is-revanced-patches` identifies the temporary official mirror at [gitlab.com/ReVanced/revanced-patches](https://gitlab.com/ReVanced/revanced-patches). The GitHub repository reports a DMCA takedown process and points contributors to that mirror. Zunop therefore imports the GitLab source rather than an unofficial fork or a stale third-party copy.
 
+## Submodule references
+
+The importer preserves each source repository's `.gitmodules` file and records declared submodule URLs and commit pointers in `.zunop-source.json`. It does not automatically clone submodule contents. This is deliberate: the first attempt showed that one upstream branding submodule points to an inaccessible external repository. External submodules are separate sources and must be checked for availability and licensing before they are included.
+
 ## How to verify an imported snapshot
 
 Open `SOURCES.lock.json` and compare each source's recorded URL and commit SHA with the upstream repository. Each imported directory contains a `.zunop-source.json` provenance marker. Original upstream license files and copyright notices are preserved with the source.
