@@ -209,6 +209,11 @@ for relative, value in {
     '    <color name="ic_launcher_background">#FF0B1214</color>\n</resources>\n',
     encoding="utf-8")
 
+# Ensure new forks and reruns keep the app package, Room migrations, Zunop version, and release filename aligned.
+ensure_room_schemas()
+ensure_zunop_version()
+ensure_zunop_release_asset_name()
+
 # Keep Material 3 Expressive components and animations; re-seed the dark palette.
 color_file = TARGET / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt"
 dark_colors = {
