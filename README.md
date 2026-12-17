@@ -8,10 +8,10 @@ Zunop is a branded Android Manager and a traceable source workspace for the open
 
 - **Android Manager:** the Zunop fork builds successfully as a debug APK, version `0.1.0`, package `app.zunop.manager`. CI checks its package name, version, app label, and APK signature.
 - **ReVanced CLI:** the standalone CLI builds and its Gradle tests pass. CI produces a runnable all-in-one JAR for desktop/CI use.
-- **GmsCore:** retained as a separate Android companion project. It is built and released separately from the Manager; its current CI build is being validated.
+- **GmsCore:** separate `app.revanced.android.gms` User/Huawei companion APKs now build and pass package-ID checks. They are unsigned CI artifacts and need a dedicated stable key before public distribution.
 - **Public signed Android release:** not published yet. The debug APK is test-only and uses the Android debug signing key. A public release requires the private JKS signing secrets listed in [Android Manager build instructions](android/manager/README.md).
 
-The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50106891323). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592).
+The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50106891323). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592). The full GmsCore variant build passed; the curated companion build is tracked in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions).
 
 ## Source workspace
 
@@ -67,7 +67,7 @@ This is a source aggregation workspace, not a relicensing of upstream projects. 
 - Component integration: [docs/COMPONENT_INTEGRATION.md](docs/COMPONENT_INTEGRATION.md)
 - Component versions: [docs/COMPONENT_VERSIONS.md](docs/COMPONENT_VERSIONS.md)
 - Signed releases: [docs/RELEASING.md](docs/RELEASING.md)
-- Component integration: [docs/COMPONENT_INTEGRATION.md](docs/COMPONENT_INTEGRATION.md)
+- Patch pipeline: [docs/USING_ZUNOP.md](docs/USING_ZUNOP.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Brand rules: [branding/IDENTITY.md](branding/IDENTITY.md)
 
