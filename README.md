@@ -13,7 +13,7 @@ Zunop is a branded Android Manager and a traceable source workspace for the open
 - **Patch smoke test:** passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50116395702); CLI applied a package-name patch to the repository-owned fixture APK and verified the resulting application ID and APK signatures.
 - **Public signed Android release:** not published yet. The debug APK is test-only and uses the Android debug signing key. A public release requires the private JKS signing secrets listed in [Android Manager build instructions](android/manager/README.md).
 
-The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115587684). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592). The curated GmsCore User/Huawei build passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115154959).
+The latest verified Android Manager build is available from [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115587684). Download the `zunop-debug-apk` artifact from that run. The latest CLI artifact is available from [its build run](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50107571592). The curated GmsCore User/Huawei build passed in [GitHub Actions](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50115154959). The complete CLI/RVP fixture smoke test passed in [run 50116395702](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50116395702).
 
 ## Source workspace
 
