@@ -8,7 +8,7 @@ This file is a **debug-signed CI test build**, not a public signed Release. For 
 
 ## Add the locally built patch bundle
 
-The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp. The Manager supports local patch bundle imports through its source manager.
+The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp. The manual signed Zunop Release workflow attaches this file beside the APK once a public release is published. Until then, it can be downloaded from the `zunop-patch-bundle` or `zunop-verified-patch-pipeline` GitHub Actions artifacts. The Manager supports local patch bundle imports through its source manager.
 
 1. Open Zunop.
 2. On the home dashboard, switch from Apps to Patches.
