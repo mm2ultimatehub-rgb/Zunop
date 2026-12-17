@@ -90,6 +90,8 @@ jobs:
           set -Eeuo pipefail
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore.jks
           test -s app/keystore.jks
+          sed -i -E "s/^version[[:space:]]*=.*/version = $VERSION/" app/gradle.properties
+          grep -Fx "version = $VERSION" app/gradle.properties
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -99,11 +101,15 @@ jobs:
         run: |
           set -Eeuo pipefail
           chmod +x ./gradlew
-          ./gradlew :app:assembleRelease -Pversion="$VERSION" --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
           APK="app/build/outputs/apk/release/zunop-$VERSION.apk"
           test -s "$APK"
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "name='app.zunop.manager'"
+          echo "$BADGING" | grep -F "versionName='$VERSION'"
+          echo "$BADGING" | grep -F "application-label:'Zunop'"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='app.zunop.manager'"
+          sha256sum "$APK"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
