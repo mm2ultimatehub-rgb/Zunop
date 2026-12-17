@@ -1,0 +1,52 @@
+name: Import upstream source snapshots
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-upstream.yml"
+      - "tools/import-upstream.sh"
+      - "tools/upstream-sources.tsv"
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-import-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout Zunop
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          lfs: true
+
+      - name: Prepare Git LFS
+        run: |
+          git lfs install
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Import every listed upstream repository
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+        run: bash tools/import-upstream.sh
+
+      - name: Commit source snapshots
+        run: |
+          git add upstream SOURCES.lock.json
+          if git diff --cached --quiet; then
+            echo "All imported sources are already up to date."
+            exit 0
+          fi
+          git commit -m "chore(upstream): sync source snapshots"
+          git push origin HEAD:main
