@@ -1,0 +1,81 @@
+# Zunop component integration map
+
+Zunop keeps the upstream source snapshots, compatibility references, app fork, and release tooling in one repository. It does **not** collapse every upstream repository into the Android APK. Each component is connected at the boundary where it is actually used.
+
+## Android application
+
+Path: `android/manager/`
+
+This is the Zunop-branded Android application. It contains the Manager UI, APK selection and inspection flow, patch selection, download orchestration, progress/reporting, signing, installation handoff, settings, and update handling.
+
+- Android namespace and application ID: `app.zunop.manager`
+- Downloader host API namespace: `app.zunop.manager.downloader`
+- Deep-link scheme: `zunop://`
+- First Zunop app version: `0.1.0`
+- UI foundation: upstream Material 3 Expressive components and motion, with Zunop's dark-turquoise design tokens and original icons.
+- Manager self-updates: this repository's GitHub Releases, not the upstream Manager release channel.
+
+The original Manager source remains separately preserved at `upstream/github/revanced-manager/`.
+
+## Patching engine
+
+The app's Gradle version catalog pins the exact dependencies declared by the imported Manager source:
+
+| Component | Pinned version | Android dependency |
+|---|---:|---|
+| ReVanced Patcher | `22.0.2-dev.1` | `app.revanced:patcher-android` |
+| ReVanced Library | `4.0.0` | `app.revanced:library-android` |
+
+The tagged source snapshots are preserved under `upstream/compatibility/`. They are not renamed to Zunop packages: the Manager imports their published APIs and must remain compatible with their upstream ABI.
+
+## Patch bundles
+
+Current source mirror: `upstream/gitlab/revanced-patches/`
+
+The Android Manager treats patches as a versioned patch bundle, not as source files compiled into the app. It can load remote or local patch bundles through its source-management system. The imported patch repository is therefore kept intact and versioned separately from the Android app release.
+
+The default metadata/API source remains configurable in Manager settings. Zunop's Manager APK updater is independent of the patch API.
+
+## Downloader API and providers
+
+The `android/manager/api/` Gradle module is the host API contract for external downloader implementations. It is part of the Android Manager build and has its own Android namespace and package name.
+
+Downloader providers are separate extension components. The source snapshots and downloader/template repositories are preserved in `upstream/github/`; they are not blindly merged into the main app package.
+
+## CLI and developer tools
+
+`upstream/github/revanced-cli/` is the standalone command-line patch runner. It is useful for desktop/CI automation, reproducible patch tests, and debugging. It is not required to be embedded inside the Android app because the Manager invokes the patching framework through its Android runtime integration.
+
+APK/resource tools such as Apktool, aapt2, ARSCLib, smali, multidexlib2, and jadb remain distinct tool/dependency projects. Their original package names, licenses, and upstream notices are preserved.
+
+## GmsCore
+
+`upstream/github/GmsCore/` is a separate Android companion project. It has its own application ID, manifest, signing identity, permissions, services, and release lifecycle. It must be built and distributed as a separate APK when a supported patched app requires it; merging it into the Manager APK would break Android package and installation boundaries.
+
+## API boundary
+
+There are two separate update/data paths:
+
+1. **Zunop Manager app releases** — `https://api.github.com/repos/mm2ultimatehub-rgb/Zunop/releases`. This endpoint is used only to update the Zunop Manager APK and show the Zunop app changelog.
+2. **Patch and downloader metadata** — the configurable patch API source used by the Manager for patch bundles, patch history, announcements, and downloader metadata. This is deliberately separate from Zunop Manager self-updates.
+
+The About screen uses local Zunop information and links to the Zunop repository; it no longer fetches upstream branding/contact content.
+
+## Source integrity
+
+- `SOURCES.lock.json` records the exact upstream commit for every imported source.
+- Every imported source contains a `.zunop-source.json` marker.
+- The two compatibility-tag snapshots are pinned separately from the default branch snapshots.
+- Declared external Git submodule URLs and commits are recorded, not cloned blindly.
+- Each component keeps its original license and copyright notices.
+- Zunop product branding is original and does not reuse the upstream non-GPL ReVanced logo assets.
+
+## Current build path
+
+- Source inventory and sync: `tools/import-upstream.sh`
+- Manager fork preparation: `tools/prepare-zunop-manager.py`
+- Static Manager checks: `tools/verify-zunop-manager.py`
+- Debug CI APK: `.github/workflows/build-zunop-android.yml`
+- Manual signed APK release: `.github/workflows/release-zunop-android.yml`
+
+A component is considered integrated only after its API/ABI and version compatibility are verified in a build. Merely having its source directory in this repository does not mean it is already linked into the Android runtime.
