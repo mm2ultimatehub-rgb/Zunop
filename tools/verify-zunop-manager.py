@@ -70,6 +70,13 @@ check("KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEY_PASSWORD }}" in release_workflow
       "Release workflow must map the repository KEY_PASSWORD secret correctly.")
 check("release-assets/*.rvp" in release_workflow,
       "Manager GitHub Releases must attach the built RVP patch bundle.")
+release_smoke = read(ROOT / ".github/workflows/verify-zunop-release-signing.yml")
+check("keytool -genkeypair" in release_smoke and ":app:assembleRelease" in release_smoke,
+      "Release signing smoke test must build a signed Release APK using a temporary key.")
+check("CN=Zunop CI Test" in release_smoke and "apksigner" in release_smoke,
+      "Release signing smoke test must verify its temporary certificate.")
+check("rm -f app/keystore.jks" in release_smoke,
+      "Release signing smoke test must always remove its temporary keystore.")
 
 # Component build workflows must use the package and patch options expected by the source.
 gms_workflow = read(ROOT / ".github/workflows/build-zunop-gmscore.yml")
