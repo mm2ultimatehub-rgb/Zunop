@@ -1,0 +1,51 @@
+# Using the Zunop Android Manager
+
+## Install the test build
+
+The first verified Android artifact is Zunop 0.1.0. It was built in GitHub Actions and passed the app identity and APK signature checks.
+
+This file is a **debug-signed CI test build**, not a public signed Release. For a public Release, use the manual workflow described in RELEASING.md after the signing secrets are configured.
+
+## Add the locally built patch bundle
+
+The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp. The Manager supports local patch bundle imports through its source manager.
+
+1. Open Zunop.
+2. On the home dashboard, switch from Apps to Patches.
+3. Tap the Add patches floating action button.
+4. Select Select from storage.
+5. Choose the patches-6.1.0.rvp file.
+6. Wait for the bundle to be imported. It should appear as a separate patch source and its patches become available to the selector.
+
+The app's local patch source implementation copies the selected binary file into its internal patch-bundle store and loads it with the PatchBundle reader. The original API patch source remains separate; importing this RVP adds a local source rather than replacing the configured API.
+
+## Choose an app and patches
+
+1. Return to Apps.
+2. Choose a supported app or select an APK from storage.
+3. Open the patch selection screen.
+4. Expand the bundle named by its source, search/filter patches, review patch descriptions and options, and select only the changes you need.
+5. Review compatibility warnings before continuing.
+
+Do not disable package/version compatibility safeguards unless you understand the risk. Patch compatibility depends on the target app package and version.
+
+## Patch, sign, and export
+
+The inherited Manager patch flow validates the selected package, applies the selected patches in a background worker, and signs the result with a keystore configured in the app. Keep the signing key and password private; do not share the keystore with downloaded APKs.
+
+Before installing an output APK, verify that it belongs to the expected package and that Android's package installer accepts its signature. If the target app is already installed, Android may reject the patched app if it is signed with a different key from the installed original. Back up important app data before replacing any installed app.
+
+## Companion app note
+
+GmsCore is a separate companion APK for supported patches. It is not embedded in the Zunop Manager APK. The GmsCore CI workflow builds its own variants; wait for that workflow to complete successfully before treating a companion APK as available.
+
+## Current component artifacts
+
+- Manager test APK: Zunop 0.1.0, debug-signed.
+- CLI: ReVanced CLI 6.0.0 shaded JAR; its runtime still identifies itself as ReVanced CLI.
+- Patches: patches-6.1.0.rvp; local source import supported by the Manager.
+- GmsCore: separate companion build; not yet marked as released here.
+
+## Compatibility validation note
+
+The RVP file was built successfully, and the CLI's list-patches command loaded it and enumerated 223 distinct patch names. That local listing test used the CLI's bypass-verification flag because this CI artifact did not include an upstream signature/provenance sidecar. It verifies bundle parsing, not cryptographic authenticity of the RVP artifact.
