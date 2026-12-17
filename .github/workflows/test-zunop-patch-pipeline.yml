@@ -76,8 +76,8 @@ jobs:
           CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
           test -s "$RVP"
           test -s "$CLI"
-          java -jar "$CLI" list-patches --patches "$RVP" --bypass-verification \\
-            --filter-package-name=com.google.android.youtube --packages --versions --options \\
+          java -jar "$CLI" list-patches --patches "$RVP" --bypass-verification \
+            --filter-package-name=com.google.android.youtube --packages --versions --options \
             > "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Name: GmsCore support" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Package name: com.google.android.youtube" "$RUNNER_TEMP/youtube-patches.txt"
