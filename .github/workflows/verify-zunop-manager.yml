@@ -10,6 +10,7 @@ on:
       - ".github/workflows/release-zunop-android.yml"
       - ".github/workflows/verify-zunop-release-signing.yml"
       - ".github/workflows/build-zunop-gmscore.yml"
+      - ".github/workflows/release-zunop-gmscore.yml"
       - ".github/workflows/test-zunop-patch-pipeline.yml"
   workflow_dispatch:
 
