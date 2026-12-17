@@ -43,7 +43,7 @@ class AboutViewModel(
                 reVancedAPI.getInfo().getOrNull()
             }?.let {
                 socials = it.socials
-                contact = it.contact.email
+                contact = it.contact.email.ifBlank { null }
                 donate = it.donations.links.find(ReVancedDonationLink::preferred)?.url
             }
         }
