@@ -37,6 +37,7 @@
 - [x] Automated Android debug build, package/version checks, and debug signature verification.
 - [x] CLI build and tests in CI.
 - [x] Add a manual signed Android Release workflow with keystore secrets kept in GitHub Actions.
+- [x] Smoke-test the Gradle Release signing path using a disposable CI-only BKS/JKS-compatible test key and verify the output APK certificate.
 - [ ] Configure and verify the private release keystore secrets, then publish the first signed APK.
 - [ ] Generate an SBOM and a complete per-component license report.
 - [ ] Add reproducible release notes and source provenance to public releases.
