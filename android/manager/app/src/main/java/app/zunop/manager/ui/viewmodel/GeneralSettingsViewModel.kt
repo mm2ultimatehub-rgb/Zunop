@@ -1,0 +1,24 @@
+package app.zunop.manager.ui.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.zunop.manager.domain.manager.PreferencesManager
+import app.zunop.manager.ui.theme.Theme
+import app.zunop.manager.util.SupportedLocales
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+class GeneralSettingsViewModel(
+    private val app: Application,
+    val prefs: PreferencesManager
+) : ViewModel() {
+    fun setTheme(theme: Theme) = viewModelScope.launch {
+        prefs.theme.update(theme)
+    }
+
+    fun getSupportedLocales() = SupportedLocales.getSupportedLocales(app)
+    fun getCurrentLocale() = SupportedLocales.getCurrentLocale()
+    fun setLocale(locale: Locale?) = SupportedLocales.setLocale(locale)
+    fun getLocaleDisplayName(locale: Locale) = SupportedLocales.getDisplayName(locale)
+}

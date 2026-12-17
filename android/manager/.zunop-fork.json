@@ -1,0 +1,9 @@
+{
+  "product": "Zunop",
+  "upstream": "https://github.com/ReVanced/revanced-manager",
+  "upstreamCommit": "2a88257b71d35c9f141907ffea67c87e51bbb0db",
+  "upstreamBranch": null,
+  "upstreamLicense": "GPL-3.0",
+  "sourceSnapshot": "upstream/github/revanced-manager",
+  "branding": "Original Zunop assets; non-GPL ReVanced brand assets excluded from this app copy."
+}
