@@ -17,6 +17,8 @@ This is the Zunop-branded Android application. It contains the Manager UI, APK s
 
 The original Manager source remains separately preserved at `upstream/github/revanced-manager/`.
 
+The `Build Zunop Android Manager` workflow produces a debug/test APK and checks its package ID, version label, application label, and APK signature before upload. The verified first build is version `0.1.0`; its APK uses the CI debug signing key and is not a public signed Release.
+
 ## Patching engine
 
 The app's Gradle version catalog pins the exact dependencies declared by the imported Manager source:
@@ -46,11 +48,17 @@ Downloader providers are separate extension components. The source snapshots and
 
 `upstream/github/revanced-cli/` is the standalone command-line patch runner. It is useful for desktop/CI automation, reproducible patch tests, and debugging. It is not required to be embedded inside the Android app because the Manager invokes the patching framework through its Android runtime integration.
 
+The CLI source has its own dependency lock: ReVanced Patcher `22.0.0` and ReVanced Library `4.0.1`, while the Manager pins Patcher `22.0.2-dev.1` and Library `4.0.0`. These versions are component-specific and must not be silently unified.
+
+CI builds the CLI with its upstream `build` task, runs the tests, verifies the shaded JAR contains the command entry point, and uploads the resulting JAR as `zunop-revanced-cli-jar`. The first build completed successfully and the resulting JAR reports `ReVanced CLI v6.0.0`; it remains an upstream CLI component, not yet a Zunop-rebranded command interface.
+
 APK/resource tools such as Apktool, aapt2, ARSCLib, smali, multidexlib2, and jadb remain distinct tool/dependency projects. Their original package names, licenses, and upstream notices are preserved.
 
 ## GmsCore
 
 `upstream/github/GmsCore/` is a separate Android companion project. It has its own application ID, manifest, signing identity, permissions, services, and release lifecycle. It must be built and distributed as a separate APK when a supported patched app requires it; merging it into the Manager APK would break Android package and installation boundaries.
+
+The `Build Zunop GmsCore Companion` workflow follows the upstream CI approach, sets `GRADLE_MICROG_VERSION_WITHOUT_GIT=1` because snapshots intentionally omit Git history, and builds the separate release variants. This CI run is being checked independently from the Manager build.
 
 ## API boundary
 
@@ -77,5 +85,8 @@ The About screen uses local Zunop information and links to the Zunop repository;
 - Static Manager checks: `tools/verify-zunop-manager.py`
 - Debug CI APK: `.github/workflows/build-zunop-android.yml`
 - Manual signed APK release: `.github/workflows/release-zunop-android.yml`
+- Standalone CLI JAR: `.github/workflows/build-zunop-cli.yml`
+- Separate GmsCore companion APKs: `.github/workflows/build-zunop-gmscore.yml`
+- Android patch bundle: `.github/workflows/build-zunop-patches.yml`
 
 A component is considered integrated only after its API/ABI and version compatibility are verified in a build. Merely having its source directory in this repository does not mean it is already linked into the Android runtime.
