@@ -103,7 +103,7 @@ jobs:
           OUTPUT="$RUNNER_TEMP/zunop-patch-fixture-patched.apk"
           trap 'rm -f "$KEYSTORE" "$OUTPUT"' EXIT
           keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storepass changeit -keypass changeit -alias zunop-test -dname "CN=Zunop Patch Test" -keyalg RSA -keysize 2048 -validity 3650
-          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "packageName=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT" "$FIXTURE_APK"
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "Package name=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT" "$FIXTURE_APK"
           test -s "$OUTPUT"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
