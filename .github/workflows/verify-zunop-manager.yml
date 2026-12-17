@@ -7,6 +7,9 @@ on:
       - "android/manager/**"
       - "tools/verify-zunop-manager.py"
       - ".github/workflows/verify-zunop-manager.yml"
+      - ".github/workflows/release-zunop-android.yml"
+      - ".github/workflows/build-zunop-gmscore.yml"
+      - ".github/workflows/test-zunop-patch-pipeline.yml"
   workflow_dispatch:
 
 permissions:
