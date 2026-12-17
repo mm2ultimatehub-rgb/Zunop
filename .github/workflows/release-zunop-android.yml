@@ -112,6 +112,22 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
 
+      - name: Build matching Android patch bundle
+        working-directory: upstream/gitlab/revanced-patches
+        env:
+          ORG_GRADLE_PROJECT_githubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_githubPackagesPassword: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          chmod +x ./gradlew
+          ./gradlew :patches:buildAndroid --no-daemon --stacktrace
+          RVP="$(find patches/build/libs -maxdepth 1 -type f -name '*.rvp' -print -quit)"
+          test -s "$RVP"
+          mkdir -p "$GITHUB_WORKSPACE/release-assets"
+          cp "$RVP" "$GITHUB_WORKSPACE/release-assets/patches-6.1.0.rvp"
+          sha256sum "$GITHUB_WORKSPACE/release-assets/patches-6.1.0.rvp"
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -121,8 +137,12 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ inputs.prerelease }}
           fail_on_unmatched_files: true
-          files: android/manager/app/build/outputs/apk/release/zunop-${{ inputs.version }}.apk
+          files: |
+            android/manager/app/build/outputs/apk/release/zunop-${{ inputs.version }}.apk
+            release-assets/patches-6.1.0.rvp
 
       - name: Remove temporary keystore
         if: always()
-        run: rm -f app/keystore.jks
+        run: |
+          rm -f app/keystore.jks
+          rm -rf "$GITHUB_WORKSPACE/release-assets"
