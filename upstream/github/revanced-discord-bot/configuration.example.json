@@ -1,0 +1,30 @@
+{
+	"default_embed": {
+		"color": 0
+	},
+	"mute": {
+		"role": 0,
+		"take": [0]
+	},
+	"log_channel": 0,
+	"administrators": {
+		"roles": [0],
+		"users": [0]
+	},
+	"responses": [
+		{
+			"whitelist": {
+				"channels": [0],
+				"regex": [""]
+			},
+			"blacklist": {
+				"roles": [0],
+				"regex": [""]
+			},
+			"message": {
+				"content": ""
+			},
+			"respond_to_reference": false
+		}
+	]
+}

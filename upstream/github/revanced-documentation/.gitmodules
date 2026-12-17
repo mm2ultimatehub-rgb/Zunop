@@ -1,0 +1,11 @@
+[submodule "repositories/revanced-manager"]
+	path = repositories/revanced-manager
+	url = https://github.com/revanced/revanced-manager
+	branch = main
+[submodule "repositories/revanced-cli"]
+	path = repositories/revanced-cli
+	url = https://github.com/revanced/revanced-cli
+	branch = main
+[submodule "repositories/revanced-patcher"]
+	path = repositories/revanced-patcher
+	url = https://github.com/revanced/revanced-patcher

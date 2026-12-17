@@ -1,0 +1,55 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 'latest'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          secrets: |
+            SENDER_NAME
+            FORWARD_TO_EMAIL
+            REPLY_TO_EMAIL
+            SECRET_BOUNCE_MAIL_SUBJECT
+            SECRET_BOUNCE_MAIL_BODY
+            SECRET
+            SECRET_RECIPIENTS
+            DROP_REGEX
+        env:
+          SENDER_NAME: ${{ vars.SENDER_NAME }}
+          FORWARD_TO_EMAIL: ${{ secrets.FORWARD_TO_EMAIL }}
+          REPLY_TO_EMAIL: ${{ vars.REPLY_TO_EMAIL }}
+          SECRET_BOUNCE_MAIL_SUBJECT: ${{ vars.SECRET_BOUNCE_MAIL_SUBJECT }}
+          SECRET_BOUNCE_MAIL_BODY: ${{ vars.SECRET_BOUNCE_MAIL_BODY }}
+          SECRET: ${{ secrets.SECRET }}
+          SECRET_RECIPIENTS: ${{ secrets.SECRET_RECIPIENTS }}
+          DROP_REGEX: ${{ secrets.DROP_REGEX }}
