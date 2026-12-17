@@ -51,6 +51,40 @@ check("zunop*.apk?(.asc)" in release_config,
 check("revanced-manager*.apk" not in release_config,
       "Upstream Manager APK name remains in release configuration.")
 
+# Release signing and the patch-bundle asset must use the same controlled workflow.
+app_build = gradle
+check('val keystoreFile = file("keystore.jks")' in app_build,
+      "Manager release signing must use the temporary app/keystore.jks file.")
+check('storePassword = System.getenv("KEYSTORE_PASSWORD")' in app_build,
+      "Manager signing must read the keystore password from the runner environment.")
+check('keyAlias = System.getenv("KEYSTORE_ENTRY_ALIAS")' in app_build,
+      "Manager signing must read the key alias from the runner environment.")
+check('keyPassword = System.getenv("KEYSTORE_ENTRY_PASSWORD")' in app_build,
+      "Manager signing must read the key password from the runner environment.")
+release_workflow = read(ROOT / ".github/workflows/release-zunop-android.yml")
+check("KEYSTORE_BASE64" in release_workflow and "base64 --decode > app/keystore.jks" in release_workflow,
+      "Release workflow must materialize the keystore from the protected Actions secret.")
+check("KEYSTORE_ENTRY_ALIAS: ${{ secrets.KEY_ALIAS }}" in release_workflow,
+      "Release workflow must map the repository KEY_ALIAS secret correctly.")
+check("KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEY_PASSWORD }}" in release_workflow,
+      "Release workflow must map the repository KEY_PASSWORD secret correctly.")
+check("release-assets/*.rvp" in release_workflow,
+      "Manager GitHub Releases must attach the built RVP patch bundle.")
+
+# Component build workflows must use the package and patch options expected by the source.
+gms_workflow = read(ROOT / ".github/workflows/build-zunop-gmscore.yml")
+check(":play-services-core:assembleMapboxUser" in gms_workflow and
+      ":play-services-core:assembleMapboxHuawei" in gms_workflow,
+      "GmsCore workflow must build the supported User and Huawei variants.")
+check("name='app.revanced.android.gms'" in gms_workflow,
+      "GmsCore workflow must verify the patch-required package ID.")
+patch_workflow = read(ROOT / ".github/workflows/test-zunop-patch-pipeline.yml")
+check("java -Djava.awt.headless=true" in patch_workflow,
+      "CLI patch pipeline must enable headless Java resource processing.")
+check("tests/patch-fixture/**" in patch_workflow and
+      'Change package name' in patch_workflow,
+      "CLI patch pipeline must exercise a patch against the owned fixture APK.")
+
 # Branding and palette.
 color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
 check("Color(0xFF0B1214)" in color_file, "Zunop dark background color is missing.")
