@@ -27,6 +27,25 @@ Do not add the raw keystore file, passwords, or encoded value to the Git reposit
 
 The app module uses `app/gradle.properties` as its default version source. The manual release workflow updates that file in the temporary runner checkout to the requested version before building, so the version name, version code, output filename, and release tag match.
 
+## Signed GmsCore companion releases
+
+GmsCore is a separate Android application with package ID `app.revanced.android.gms`. Do **not** reuse the Zunop Manager keystore for it. Create or retain a dedicated, stable JKS key for the GmsCore package; Android only accepts an in-place update when the signing identity matches the installed package.
+
+The manual workflow is **Actions → Release Zunop GmsCore Companion → Run workflow**. It builds the supported User and Huawei variants, signs both APKs, checks the package ID and version code, verifies the APK signatures with `apksigner`, and publishes them under a separate `gmscore-vVERSION` tag.
+
+Configure these additional repository Actions secrets before dispatching the GmsCore release:
+
+| Secret | Expected value |
+|---|---|
+| `GMSCORE_KEYSTORE` | Base64-encoded bytes of the dedicated GmsCore JKS file |
+| `GMSCORE_KEYSTORE_PASSWORD` | GmsCore keystore password |
+| `GMSCORE_KEY_ALIAS` | Alias in the GmsCore keystore |
+| `GMSCORE_KEY_PASSWORD` | Password for the GmsCore private-key entry |
+
+Encode the existing GmsCore JKS locally with `base64 -w 0 gmscore-release-key.jks` and save the output as `GMSCORE_KEYSTORE`. The private key and passwords must never be committed to the repository. The unsigned CI artifacts are for build verification only; they are not the files to distribute or use to update an installed companion app.
+
+The imported GmsCore snapshot currently targets base version `25.09.32`; the release workflow rejects other version inputs until a newer source snapshot is imported and reviewed.
+
 ## Release gate
 
 A public release is not created unless all signing secrets are present, the release APK exists, APK signature verification passes, the APK reports application ID `app.zunop.manager`, and the Android patch bundle was successfully built.
