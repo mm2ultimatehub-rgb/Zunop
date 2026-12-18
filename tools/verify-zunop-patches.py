@@ -19,6 +19,19 @@ EXPECTED = {
         'setAttribute("android:xlargeScreens", "true")',
         'use = false',
     ],
+    "orientation/ZunopAppOrientationPatch.kt": [
+        'name = "Zunop App Orientation"',
+        '"Portrait" to "portrait"',
+        '"Landscape" to "landscape"',
+        'activity.setAttribute("android:screenOrientation", orientation)',
+        'use = false',
+    ],
+    "manifest/ZunopProductionManifestPatch.kt": [
+        'name = "Zunop Production Manifest"',
+        'application.setAttribute("android:debuggable", "false")',
+        'application.setAttribute("android:testOnly", "false")',
+        'use = false',
+    ],
 }
 
 
