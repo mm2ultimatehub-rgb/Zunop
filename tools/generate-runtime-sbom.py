@@ -103,7 +103,7 @@ def main() -> int:
         "sourceInfo": "Release variant dependency set exported by AboutLibraries for this CI commit.",
     }
     all_packages = [app] + packages
-    namespace_seed = json.dumps(rows, sort_keys=True).encode()
+    namespace_seed = (created + json.dumps(rows, sort_keys=True)).encode()
     namespace_hash = hashlib.sha256(namespace_seed).hexdigest()
     document = {
         "spdxVersion": "SPDX-2.3",
