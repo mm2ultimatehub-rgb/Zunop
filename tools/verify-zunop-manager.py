@@ -194,6 +194,17 @@ for locale_path in (
                 "apk_suggestion_youtube_music"):
         check(f'name="{key}"' in locale_content,
               f"APK finder translation key {key} is missing from {locale_path.relative_to(ROOT)}.")
+turkish_finder_lines = [
+    line for line in read(APP / "app/src/main/res/values-tr-rTR/strings.xml").splitlines()
+    if any(f'name="{key}"' in line for key in (
+        "find_apk_online", "find_apk_online_description", "find_apk_online_dialog_description",
+        "apk_search_query_label", "apk_search_query_hint", "apk_search_suggestions",
+        "apk_search_safety_note", "search_google_play", "search_apkmirror",
+        "use_in_zunop", "apk_search_zunop_note"
+    ))
+]
+check(all("'" not in line for line in turkish_finder_lines),
+      "Turkish APK finder strings must escape apostrophes for Android resources.")
 
 # Branding and palette.
 color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
