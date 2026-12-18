@@ -99,7 +99,7 @@ class DownloadedAppRepository(
                         override fun write(b: ByteArray?, off: Int, len: Int) =
                             out.write(b, off, len).also {
                                 emitProgress(
-                                    (len - off).toLong()
+                                    len.toLong()
                                 )
                             }
                     }
