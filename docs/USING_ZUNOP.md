@@ -8,7 +8,7 @@ This file is a **debug-signed CI test build**, not a public signed Release. For 
 
 ## Add the locally built patch bundle
 
-The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp. The manual signed Zunop Release workflow attaches this file beside the APK once a public release is published. Until then, it can be downloaded from the `zunop-patch-bundle` or `zunop-verified-patch-pipeline` GitHub Actions artifacts. The Manager supports local patch bundle imports through its source manager.
+The repository CI produces a combined RVP bundle named patches-6.1.0.rvp. Its bundle metadata is branded Zunop Patch Pack; the filename version still follows the imported patch project version. The manual signed Zunop Release workflow attaches this file beside the APK once a public release is published. Until then, it can be downloaded from the `zunop-patch-bundle` or `zunop-verified-patch-pipeline` GitHub Actions artifacts. The Manager supports local patch bundle imports through its source manager.
 
 1. Open Zunop.
 2. On the home dashboard, switch from Apps to Patches.
@@ -18,6 +18,19 @@ The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp.
 6. Wait for the bundle to be imported. It should appear as a separate patch source and its patches become available to the selector.
 
 The app's local patch source implementation copies the selected binary file into its internal patch-bundle store and loads it with the PatchBundle reader. The original API patch source remains separate; importing this RVP adds a local source rather than replacing the configured API.
+
+## Zunop-owned patch catalogue
+
+The combined bundle is branded **Zunop Patch Pack** and keeps the upstream-derived compatibility patches alongside a separate set of original Zunop patches. The current Zunop additions are:
+
+- **Zunop App Branding** — changes the Android app label and launcher labels; default display name is Zunop. It keeps the package ID unchanged.
+- **Zunop Large Screen Compatibility** — adds large/xlarge screen declarations. It does not redesign the app UI for tablets.
+- **Zunop App Orientation** — changes the launcher activity orientation to system default, portrait, landscape or follow sensor.
+- **Zunop Production Manifest** — clears the manifest's debuggable and test-only flags. This does not sign the APK or change the signing certificate.
+
+These patches are opt-in. Review each patch description and option before selecting it. Do not assume that the large-screen declaration makes an old phone layout fully responsive.
+
+Original patch sources live in `zunop-patches/`, outside the imported upstream mirror. CI stages them into the bundle immediately before build, so the scheduled upstream importer cannot overwrite them. Upstream-derived source and GPL-3.0 notices remain preserved under `upstream/gitlab/revanced-patches/`.
 
 ## Find APKs for apps such as YouTube Music
 
@@ -50,7 +63,7 @@ The separate Play Store downloader source is intentionally not enabled: the impo
 1. Return to Apps.
 2. Choose a supported app or select an APK from storage.
 3. Open the patch selection screen.
-4. Expand the bundle named by its source, search/filter patches, review patch descriptions and options, and select only the changes you need.
+4. Expand the **Zunop Patch Pack** source, search/filter patches, review patch descriptions and options, and select only the changes you need.
 5. Review compatibility warnings before continuing.
 
 Do not disable package/version compatibility safeguards unless you understand the risk. Patch compatibility depends on the target app package and version.
