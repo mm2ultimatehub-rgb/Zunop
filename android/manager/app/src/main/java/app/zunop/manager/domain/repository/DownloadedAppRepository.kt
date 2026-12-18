@@ -87,8 +87,10 @@ class DownloadedAppRepository(
 
                 fun emitProgress(bytes: Long) {
                     val newValue = downloadedBytes.addAndGet(bytes)
-                    val totalSize = downloadSize.get()
-                    if (totalSize < 1) return
+                    // Some providers (notably split APK bundle downloads) cannot report a
+                    // reliable total size. Still publish byte progress so the UI can show
+                    // an indeterminate download instead of appearing frozen.
+                    val totalSize = downloadSize.get().takeIf { it > 0 }
                     trySend(newValue to totalSize).getOrThrow()
                 }
 
