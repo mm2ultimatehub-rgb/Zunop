@@ -23,7 +23,7 @@
 - [x] Apply Zunop dark-turquoise design tokens while retaining Material 3 Expressive components and motion.
 - [x] Give the Manager its own About metadata and GitHub Releases update channel.
 - [x] Keep the inherited open-source license information accessible.
-- [ ] Add a Zunop-specific diagnostic/support screen.
+- [x] Add a Zunop-owned About/support surface with local device diagnostics and an explicit copy action.
 
 ## Milestone 3 — patch workflow
 - [ ] Validate the full Manager patch workflow against a legally obtained user APK.
