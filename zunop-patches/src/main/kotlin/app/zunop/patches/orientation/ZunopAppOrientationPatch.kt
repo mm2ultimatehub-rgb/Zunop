@@ -16,7 +16,7 @@ private val orientationOption = stringOption(
     description = "Sets the screen orientation of launcher activities in the patched app.",
     required = true,
 ) { value ->
-    value in setOf("unspecified", "portrait", "landscape", "fullSensor")
+    value != null && value in setOf("System default", "Portrait", "Landscape", "Follow sensor")
 }
 
 /**
