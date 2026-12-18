@@ -141,6 +141,7 @@ Second \"item\" text"</string>
     <string name="about_zunop">What is Zunop?</string>
     <string name="zunop_description">Zunop is an independent Android workspace for inspecting APKs, selecting compatible open-source patches, and managing patched apps. Its components keep their original licenses and attributions.</string>
     <string name="device_diagnostics">Device diagnostics</string>
+    <string name="diagnostics_privacy_note">This report stays on your device until you choose to copy and share it.</string>
     <string name="diagnostics_device_value">%1$s %2$s</string>
     <string name="diagnostics_android_value">Android %1$s (SDK %2$d)</string>
     <string name="copy_diagnostics">Copy diagnostic report</string>
