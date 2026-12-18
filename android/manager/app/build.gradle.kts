@@ -120,7 +120,7 @@ dependencies {
     implementation(libs.ackpine.core)
     implementation(libs.ackpine.ktx)
 
-    // Patch compatibility safeguards.
+    // JUnit backs the package/version patch compatibility regression suite run by Android CI.
     testImplementation("junit:junit:4.13.2")
 }
 
