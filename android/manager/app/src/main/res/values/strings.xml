@@ -237,6 +237,8 @@ You won’t be able to update apps that were signed with the previous keystore.<
 
     <string name="search_apps">Search apps</string>
     <string name="find_apk_online">Find APK online</string>
+    <string name="use_in_zunop">Continue in Zunop</string>
+    <string name="apk_search_zunop_note">With the Zunop APK Finder downloader added, this opens the app source selector so you can search for the exact package/version inside Zunop. Otherwise, use APKMirror in your browser and select the downloaded APK from storage.</string>
     <string name="find_apk_online_description">Search Google Play or APKMirror for an app to patch</string>
     <string name="find_apk_online_dialog_description">Search by app name or package name. Choose a source to open its app listing or search results.</string>
     <string name="apk_search_query_label">App name or package name</string>
