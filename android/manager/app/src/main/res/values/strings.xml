@@ -135,6 +135,16 @@ Second \"item\" text"</string>
     <string name="advanced_description">API URL, memory limit, debugging</string>
     <string name="safeguards_toggled_warning">Safeguards have been toggled</string>
     <string name="about">About</string>
+    <string name="version_with_code">%1$s (%2$d)</string>
+    <string name="project_github">Zunop on GitHub</string>
+    <string name="report_issue">Report an issue</string>
+    <string name="about_zunop">What is Zunop?</string>
+    <string name="zunop_description">Zunop is an independent Android workspace for inspecting APKs, selecting compatible open-source patches, and managing patched apps. Its components keep their original licenses and attributions.</string>
+    <string name="device_diagnostics">Device diagnostics</string>
+    <string name="diagnostics_device_value">%1$s %2$s</string>
+    <string name="diagnostics_android_value">Android %1$s (SDK %2$d)</string>
+    <string name="copy_diagnostics">Copy diagnostic report</string>
+    <string name="diagnostics_copied">Diagnostic report copied. Review it before sharing.</string>
     <string name="about_app_name">About %1$s</string>
     <string name="opensource_licenses">Open source licenses</string>
     <string name="opensource_licenses_description">View all the libraries used to make this application</string>
