@@ -18,11 +18,13 @@ class WorkerRepository(app: Application) {
     // WorkManager starts workers on a background executor while requests can be
     // enqueued from the UI thread. Use an atomic remove so concurrent access is safe
     // and a worker input can only be claimed once.
-    val workerInputs = ConcurrentHashMap<UUID, Any>()
+    data class PendingInput(val uniqueWorkName: String, val value: Any)
+
+    val workerInputs = ConcurrentHashMap<UUID, PendingInput>()
 
     @Suppress("UNCHECKED_CAST")
     fun <A : Any, W : Worker<A>> claimInput(worker: W): A {
-        val data = workerInputs.remove(worker.id)
+        val data = workerInputs.remove(worker.id)?.value
             ?: throw IllegalStateException("Worker was not launched via WorkerRepository")
 
         return data as A
@@ -33,13 +35,21 @@ class WorkerRepository(app: Application) {
             OneTimeWorkRequest.Builder(W::class.java) // create Worker
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
-        workerInputs[request.id] = input
+        workerInputs[request.id] = PendingInput(name, input)
         try {
             workManager.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, request)
         } catch (error: Exception) {
             // Do not retain an argument payload when WorkManager rejects enqueueing.
             workerInputs.remove(request.id)
             throw error
+        }
+
+        // REPLACE cancels the previous request with this unique name. Remove any
+        // arguments that its Worker never claimed, without touching other work names.
+        workerInputs.forEach { (id, pending) ->
+            if (id != request.id && pending.uniqueWorkName == name) {
+                workerInputs.remove(id, pending)
+            }
         }
         return request.id
     }
