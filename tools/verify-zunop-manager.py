@@ -137,6 +137,8 @@ check('name="revanced_manager_description"' not in about_strings,
 apps_screen = read(APP / "app/src/main/java/app/zunop/manager/ui/screen/AppsScreen.kt")
 check("OnlineApkFinderDialog" in apps_screen and "find_apk_online" in apps_screen,
       "Apps screen must expose the online APK finder.")
+check("onUseInZunop" in apps_screen and "onPatchableAppClick(packageName)" in apps_screen,
+      "APK finder package shortcuts must hand off to the in-app app-source selector.")
 check("com.google.android.youtube" in apps_screen and
       "com.google.android.apps.youtube.music" in apps_screen,
       "APK finder must include YouTube and YouTube Music package shortcuts.")
@@ -185,7 +187,8 @@ for locale_path in (
 ):
     locale_content = read(locale_path)
     for key in ("find_apk_online", "apk_search_safety_note", "search_google_play",
-                "search_apkmirror", "apk_suggestion_youtube_music"):
+                "search_apkmirror", "use_in_zunop", "apk_search_zunop_note",
+                "apk_suggestion_youtube_music"):
         check(f'name="{key}"' in locale_content,
               f"APK finder translation key {key} is missing from {locale_path.relative_to(ROOT)}.")
 
