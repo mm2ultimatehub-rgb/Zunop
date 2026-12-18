@@ -60,6 +60,9 @@ jobs:
             --no-daemon --stacktrace
           ./gradlew :app:findLibraries --no-daemon --console=plain \
             > "$GITHUB_WORKSPACE/reports/manager-runtime-compliance/find-libraries.txt"
+          python3 "$GITHUB_WORKSPACE/tools/generate-runtime-sbom.py" \
+            --dependencies-dir "$GITHUB_WORKSPACE/reports/manager-runtime-compliance/dependencies" \
+            --output "$GITHUB_WORKSPACE/reports/manager-runtime-compliance/zunop-manager-release-runtime.spdx.json"
           find "$GITHUB_WORKSPACE/reports/manager-runtime-compliance" -type f -print
           test -n "$(find "$GITHUB_WORKSPACE/reports/manager-runtime-compliance" -type f -print -quit)"
           # AboutLibraries emits Maven coordinates containing colons in file paths.
