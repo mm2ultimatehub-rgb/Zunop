@@ -26,4 +26,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "zunop"
-include(":app", ":api")
+include(":app", ":api", ":downloaders")
+project(":downloaders").projectDir = file("downloaders")
