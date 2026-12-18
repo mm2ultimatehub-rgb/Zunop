@@ -4,7 +4,7 @@ import app.revanced.patcher.patch.*
 import org.w3c.dom.Element
 
 private val displayNameOption = stringOption(
-    default = "Zuno",
+    default = "Zunop",
     name = "Display name",
     description = "The name shown by Android for the patched app. This does not change its package ID.",
     required = true,
