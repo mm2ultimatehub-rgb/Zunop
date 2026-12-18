@@ -2,6 +2,7 @@ package app.zunop.manager.patcher
 
 import android.os.Parcelable
 import app.zunop.manager.patcher.logger.LogLevel
+import kotlinx.coroutines.CancellationException
 import kotlinx.parcelize.Parcelize
 
 
@@ -79,6 +80,8 @@ inline fun <T> runStep(
     val value = block()
     onEvent(ProgressEvent.Completed(stepId))
     value
+} catch (cancelled: CancellationException) {
+    throw cancelled
 } catch (error: Exception) {
     onEvent(ProgressEvent.Failed(stepId, error.toRemoteError()))
     throw error
