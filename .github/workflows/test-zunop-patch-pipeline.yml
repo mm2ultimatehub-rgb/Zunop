@@ -169,7 +169,8 @@ jobs:
           grep -F "android:xlargeScreens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
           "$AAPT" dump xmltree "$OUTPUT_ORIENTATION" AndroidManifest.xml > "$RUNNER_TEMP/zunop-orientation-manifest.txt"
           grep -F "screenOrientation" "$RUNNER_TEMP/zunop-orientation-manifest.txt"
-          grep -F "landscape" "$RUNNER_TEMP/zunop-orientation-manifest.txt"
+          # AAPT serializes Android manifest enum values as integers: landscape = 0.
+          grep -F "android:screenOrientation(0x0101001e)=(type 0x10)0x0" "$RUNNER_TEMP/zunop-orientation-manifest.txt"
           "$AAPT" dump xmltree "$OUTPUT_PRODUCTION" AndroidManifest.xml > "$RUNNER_TEMP/zunop-production-manifest.txt"
           grep -F "android:debuggable" "$RUNNER_TEMP/zunop-production-manifest.txt"
           grep -F "android:testOnly" "$RUNNER_TEMP/zunop-production-manifest.txt"
