@@ -1,0 +1,43 @@
+name: Generate Zunop Source SBOM and License Report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SOURCES.lock.json"
+      - "upstream/**"
+      - "licenses/**"
+      - "tools/generate-source-inventory.py"
+      - ".github/workflows/source-sbom-license-report.yml"
+  pull_request:
+    paths:
+      - "SOURCES.lock.json"
+      - "upstream/**"
+      - "licenses/**"
+      - "tools/generate-source-inventory.py"
+      - ".github/workflows/source-sbom-license-report.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-source-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Zunop
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate SPDX SBOM and license/submodule report
+        run: python3 tools/generate-source-inventory.py
+      - name: Upload source inventory artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zunop-source-sbom-license-report
+          path: reports/
+          if-no-files-found: error
+          retention-days: 90
