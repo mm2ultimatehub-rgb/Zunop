@@ -28,7 +28,8 @@
 ## Milestone 3 — patch workflow
 - [ ] Validate the full Manager patch workflow against a legally obtained user APK.
 - [x] Run the CLI patch smoke test against the repository-owned Android fixture: apply Change package name, verify the resulting application ID, and validate APK signatures.
-- [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
+- [x] Add CI-run JUnit regression tests for universal patches, package matching, exact version restrictions, and scoped bundle filtering.
+- [ ] Validate patch catalogue behavior against live release metadata and supported app versions.
 - [x] Add an isolated Zunop-owned patch source layer with four opt-in manifest patches and a metadata-branded combined bundle.
 - [x] Compile and fixture-verify all four Zunop-owned patches in CI; apply them alongside upstream patches and verify the resulting APK.
 - [ ] Test the Manager import path on a physical device.
