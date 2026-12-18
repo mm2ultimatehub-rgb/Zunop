@@ -158,6 +158,9 @@ check('applicationId = "app.zunop.manager.downloaders"' in plugin_build,
       "APK Finder plugin must use its own Android application ID.")
 check('compileOnly(project(":api"))' in plugin_build,
       "APK Finder plugin must compile against the exact Zunop host API project.")
+check('"-Xexplicit-backing-fields"' in plugin_build and
+      '"-Xcontext-parameters"' in plugin_build,
+      "APK Finder plugin must use the same Kotlin compiler feature flags as the Zunop host API.")
 check('app.zunop.manager.downloader.classes' in plugin_classes and
       'app.zunop.manager.downloaders.apkmirror.APKMirrorDownloaderKt' in plugin_classes,
       "APK Finder plugin discovery array does not match the Zunop host class/resource contract.")
