@@ -21,8 +21,9 @@ EXPECTED = {
     ],
     "orientation/ZunopAppOrientationPatch.kt": [
         'name = "Zunop App Orientation"',
-        '"Portrait" to "portrait"',
-        '"Landscape" to "landscape"',
+        '"Portrait" to "Portrait"',
+        '"Landscape" -> "landscape"',
+        '"Follow sensor" -> "fullSensor"',
         'activity.setAttribute("android:screenOrientation", orientation)',
         'use = false',
     ],
