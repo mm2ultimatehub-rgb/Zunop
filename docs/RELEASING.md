@@ -69,3 +69,6 @@ The imported GmsCore source snapshot currently targets base version `25.09.32`; 
 ## Release readiness
 
 No public signed Zunop Manager or GmsCore release should be announced until the matching permanent signing secrets are configured, the manual release workflow passes, and the resulting APKs are independently checked. A compile, a debug APK, or an ephemeral-key CI smoke test alone does not satisfy this release gate.
+## Source provenance and inventory
+
+The **Generate Zunop Source SBOM and License Report** workflow produces an SPDX 2.3 inventory of the 50 imported source snapshots, hashes recognized license/notice files, and reconciles the 23 declared submodule references. Its artifact is retained for 90 days. This inventory describes the source workspace only; before publishing binaries, generate and review a resolved runtime dependency SBOM for the exact APK variants and complete the manual license/redistribution review. A source SBOM does not imply that every imported repository is included in a binary.
