@@ -133,6 +133,59 @@ check('name="copy_diagnostics"' in about_strings and 'name="diagnostics_copied"'
 check('name="revanced_manager_description"' not in about_strings,
       "Stale inherited About description remains in strings.")
 
+# APK discovery and the Zunop-compatible APKMirror downloader.
+apps_screen = read(APP / "app/src/main/java/app/zunop/manager/ui/screen/AppsScreen.kt")
+check("OnlineApkFinderDialog" in apps_screen and "find_apk_online" in apps_screen,
+      "Apps screen must expose the online APK finder.")
+check("com.google.android.youtube" in apps_screen and
+      "com.google.android.apps.youtube.music" in apps_screen,
+      "APK finder must include YouTube and YouTube Music package shortcuts.")
+check("com.google.android.apps.youtube.creator" in apps_screen and
+      "com.google.android.apps.youtube.kids" in apps_screen,
+      "APK finder must include YouTube Studio and YouTube Kids shortcuts.")
+check("play.google.com" in apps_screen and "www.apkmirror.com" in apps_screen,
+      "APK finder must offer both Google Play and APKMirror search destinations.")
+downloaders_settings = read(APP / "settings.gradle.kts")
+check('include(":app", ":api", ":downloaders")' in downloaders_settings,
+      "Zunop APK Finder downloader module must be part of the Android build.")
+plugin_build = read(APP / "downloaders/build.gradle.kts")
+plugin_classes = read(APP / "downloaders/src/main/res/values/arrays.xml")
+plugin_source = read(APP / "downloaders/src/main/kotlin/app/zunop/manager/downloaders/apkmirror/APKMirrorDownloader.kt")
+plugin_manifest = read(APP / "downloaders/src/main/AndroidManifest.xml")
+check('applicationId = "app.zunop.manager.downloaders"' in plugin_build,
+      "APK Finder plugin must use its own Android application ID.")
+check('compileOnly(project(":api"))' in plugin_build,
+      "APK Finder plugin must compile against the exact Zunop host API project.")
+check('app.zunop.manager.downloader.classes' in plugin_classes and
+      'app.zunop.manager.downloaders.apkmirror.APKMirrorDownloaderKt' in plugin_classes,
+      "APK Finder plugin discovery array does not match the Zunop host class/resource contract.")
+check('package app.zunop.manager.downloaders.apkmirror' in plugin_source and
+      'app.zunop.manager.downloader.webview.runWebView' in plugin_source,
+      "APKMirror plugin must use the Zunop downloader API and host WebView bridge.")
+check('com.revanced.manager.downloader' not in plugin_source and
+      'app.revanced.manager.downloader' not in plugin_source,
+      "APKMirror plugin must not depend on the upstream host package namespace.")
+check('merge(bundleWorkingDir)' in plugin_source and 'deleteRecursively()' in plugin_source,
+      "APKMirror plugin must merge split bundles and remove temporary download files.")
+check('android:label="@string/app_name"' in plugin_manifest,
+      "APK Finder plugin manifest must define its Zunop-owned app label.")
+downloaders_workflow = read(ROOT / ".github/workflows/build-zunop-downloaders.yml")
+check(':downloaders:assembleRelease' in downloaders_workflow and
+      'app.zunop.manager.downloaders' in downloaders_workflow and
+      'apksigner' in downloaders_workflow and
+      'zunop-apk-finder-apk' in downloaders_workflow,
+      "APK Finder CI must build, identify, verify, and upload its plugin APK.")
+for locale_path in (
+    APP / "app/src/main/res/values/strings.xml",
+    APP / "app/src/main/res/values-tr-rTR/strings.xml",
+    APP / "app/src/main/res/values-ru-rRU/strings.xml",
+):
+    locale_content = read(locale_path)
+    for key in ("find_apk_online", "apk_search_safety_note", "search_google_play",
+                "search_apkmirror", "apk_suggestion_youtube_music"):
+        check(f'name="{key}"' in locale_content,
+              f"APK finder translation key {key} is missing from {locale_path.relative_to(ROOT)}.")
+
 # Branding and palette.
 color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
 check("Color(0xFF0B1214)" in color_file, "Zunop dark background color is missing.")
