@@ -236,6 +236,23 @@ You won’t be able to update apps that were signed with the previous keystore.<
     <string name="downloader_replace_fail">Failed to import downloader: %s</string>
 
     <string name="search_apps">Search apps</string>
+    <string name="find_apk_online">Find APK online</string>
+    <string name="find_apk_online_description">Search Google Play or APKMirror for an app to patch</string>
+    <string name="find_apk_online_dialog_description">Search by app name or package name. Choose a source to open its app listing or search results.</string>
+    <string name="apk_search_query_label">App name or package name</string>
+    <string name="apk_search_query_hint">For example, YouTube Music</string>
+    <string name="apk_search_suggestions">Quick picks</string>
+    <string name="apk_search_safety_note">Prefer Google Play when available. On APKMirror, check the developer, package name, version and variant. Avoid advertisements and imitation download buttons.</string>
+    <string name="search_google_play">Google Play</string>
+    <string name="search_apkmirror">APKMirror</string>
+    <string name="apk_suggestion_youtube">YouTube</string>
+    <string name="apk_suggestion_youtube_music">YouTube Music</string>
+    <string name="apk_suggestion_youtube_studio">YouTube Studio</string>
+    <string name="apk_suggestion_youtube_kids">YouTube Kids</string>
+    <string name="apk_suggestion_spotify">Spotify</string>
+    <string name="apk_suggestion_telegram">Telegram</string>
+    <string name="apk_suggestion_instagram">Instagram</string>
+    <string name="apk_suggestion_chrome">Chrome</string>
     <string name="loading_body">Loading…</string>
     <string name="downloading_patches">Downloading patches…</string>
 
