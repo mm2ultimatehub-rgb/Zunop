@@ -61,11 +61,20 @@ val ApkMirrorDownloader = Downloader(R.string.apkmirror) {
                 }
 
                 ZipFile(downloadedFile.toString()).use { zip ->
+                    val extractionRoot = bundleWorkingDir.toAbsolutePath().normalize()
                     zip.entries().asSequence().forEach { entry ->
-                        val outputFile = bundleWorkingDir.resolve(entry.name)
-                        Files.createDirectories(outputFile.parent)
-                        zip.getInputStream(entry).use { input ->
-                            Files.copy(input, outputFile)
+                        val outputFile = extractionRoot.resolve(entry.name).normalize()
+                        require(outputFile.startsWith(extractionRoot)) {
+                            "The downloaded bundle contains an unsafe file path."
+                        }
+
+                        if (entry.isDirectory) {
+                            Files.createDirectories(outputFile)
+                        } else {
+                            Files.createDirectories(outputFile.parent)
+                            zip.getInputStream(entry).use { input ->
+                                Files.copy(input, outputFile)
+                            }
                         }
                     }
                 }
