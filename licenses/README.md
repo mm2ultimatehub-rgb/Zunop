@@ -25,3 +25,6 @@ These are examples verified from the corresponding source repositories; they are
 ## Licensing review is a release blocker
 
 A missing, conflicting, or unclear license must be reviewed before the relevant code is redistributed. Never infer a license from a repository name, programming language, or neighboring project.
+## Automated source inventory
+
+Run **Actions → Generate Zunop Source SBOM and License Report** to produce an SPDX 2.3 inventory for the imported source snapshots, a SHA-256 list of recognized license/notice files, and the exact 23 declared submodule references. The output is uploaded as the `zunop-source-sbom-license-report` workflow artifact. The SPDX packages intentionally use `NOASSERTION` for license conclusions; files without SPDX identifiers and all unclear or conflicting terms require manual review. This is a source inventory, not a runtime dependency SBOM for the shipped APKs, and it does not grant redistribution rights.
