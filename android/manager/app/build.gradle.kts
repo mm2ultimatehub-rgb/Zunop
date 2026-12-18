@@ -119,6 +119,9 @@ dependencies {
     // Ackpine
     implementation(libs.ackpine.core)
     implementation(libs.ackpine.ktx)
+
+    // Patch compatibility safeguards.
+    testImplementation("junit:junit:4.13.2")
 }
 
 buildscript {
