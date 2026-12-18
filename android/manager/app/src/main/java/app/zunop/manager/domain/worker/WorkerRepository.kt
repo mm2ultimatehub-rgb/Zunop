@@ -5,11 +5,8 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
-import androidx.work.WorkInfo
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executor
-import java.util.concurrent.ForkJoinPool
 
 class WorkerRepository(app: Application) {
     val workManager = WorkManager.getInstance(app)
@@ -37,35 +34,13 @@ class WorkerRepository(app: Application) {
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
         workerInputs[request.id] = input
-        val operation = try {
+        try {
             workManager.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, request)
         } catch (error: Exception) {
+            // Do not retain an argument payload when WorkManager rejects enqueueing.
             workerInputs.remove(request.id)
             throw error
         }
-
-        // REPLACE can cancel a previous request before its Worker claims the in-memory
-        // arguments. Prune inputs for completed/cancelled work after WorkManager commits
-        // the new request, and discard this entry if enqueueing itself fails.
-        operation.result.addListener({
-            // Do the follow-up WorkManager query off its own task executor to avoid
-            // blocking the executor that is completing the enqueue operation.
-            ForkJoinPool.commonPool().execute {
-                try {
-                    operation.result.get()
-                    workManager.getWorkInfosForUniqueWork(name).get()
-                        .filter { info ->
-                            info.state == WorkInfo.State.CANCELLED ||
-                                info.state == WorkInfo.State.FAILED ||
-                                info.state == WorkInfo.State.SUCCEEDED
-                        }
-                        .forEach { info -> workerInputs.remove(info.id) }
-                } catch (error: Exception) {
-                    workerInputs.remove(request.id)
-                }
-            }
-        }, Executor { command -> command.run() })
-
         return request.id
     }
 }
