@@ -1,6 +1,7 @@
 package app.zunop.manager.ui.screen
 
 import android.content.ActivityNotFoundException
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
@@ -9,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,7 +31,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -64,10 +73,11 @@ import app.zunop.manager.util.APK_MIMETYPE
 import app.zunop.manager.util.AppInfo
 import app.zunop.manager.util.EventEffect
 import app.zunop.manager.util.toast
+import app.zunop.manager.util.openUrl
 import app.zunop.manager.util.transparentListItemColors
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun AppsScreen(
     onAppClick: (InstalledApp) -> Unit,
@@ -79,6 +89,25 @@ fun AppsScreen(
     viewModel: AppsViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
+    var showOnlineApkFinder by rememberSaveable { mutableStateOf(false) }
+    var onlineApkQuery by rememberSaveable { mutableStateOf("") }
+    var selectedOnlinePackage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    if (showOnlineApkFinder) {
+        OnlineApkFinderDialog(
+            query = onlineApkQuery,
+            selectedPackage = selectedOnlinePackage,
+            onQueryChange = {
+                onlineApkQuery = it
+                selectedOnlinePackage = null
+            },
+            onSuggestionClick = { label, packageName ->
+                onlineApkQuery = label
+                selectedOnlinePackage = packageName
+            },
+            onDismiss = { showOnlineApkFinder = false }
+        )
+    }
     EventEffect(flow = viewModel.storageSelectionFlow) {
         onStorageSelect(it)
     }
@@ -245,6 +274,31 @@ fun AppsScreen(
 
             val allPatchableApps = patchable.filter { it.packageName !in patchedPackageNames }
 
+            item(key = "FIND_APK_ONLINE") {
+                ListItem(
+                    modifier = Modifier.clickable {
+                        onlineApkQuery = ""
+                        selectedOnlinePackage = null
+                        showOnlineApkFinder = true
+                    },
+                    leadingContent = {
+                        Box(Modifier.size(36.dp), Alignment.Center) {
+                            Icon(
+                                Icons.Outlined.Download,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    },
+                    headlineContent = { Text(stringResource(R.string.find_apk_online)) },
+                    supportingContent = {
+                        Text(stringResource(R.string.find_apk_online_description))
+                    },
+                    colors = transparentListItemColors
+                )
+            }
+
             item(key = "PATCHABLE_STORAGE") {
                 ListItem(
                     modifier = Modifier.clickable {
@@ -278,6 +332,134 @@ fun AppsScreen(
             )
         }
     }
+}
+
+private data class ApkFinderSuggestion(
+    val labelRes: Int,
+    val packageName: String
+)
+
+private val apkFinderSuggestions = listOf(
+    ApkFinderSuggestion(R.string.apk_suggestion_youtube, "com.google.android.youtube"),
+    ApkFinderSuggestion(R.string.apk_suggestion_youtube_music, "com.google.android.apps.youtube.music"),
+    ApkFinderSuggestion(R.string.apk_suggestion_youtube_studio, "com.google.android.apps.youtube.creator"),
+    ApkFinderSuggestion(R.string.apk_suggestion_youtube_kids, "com.google.android.apps.youtube.kids"),
+    ApkFinderSuggestion(R.string.apk_suggestion_spotify, "com.spotify.music"),
+    ApkFinderSuggestion(R.string.apk_suggestion_telegram, "org.telegram.messenger"),
+    ApkFinderSuggestion(R.string.apk_suggestion_instagram, "com.instagram.android"),
+    ApkFinderSuggestion(R.string.apk_suggestion_chrome, "com.android.chrome"),
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnlineApkFinderDialog(
+    query: String,
+    selectedPackage: String?,
+    onQueryChange: (String) -> Unit,
+    onSuggestionClick: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val canSearch = query.isNotBlank()
+
+    fun openPlayStore() {
+        val url = selectedPackage?.let {
+            "https://play.google.com/store/apps/details?id=${Uri.encode(it)}"
+        } ?: Uri.Builder()
+            .scheme("https")
+            .authority("play.google.com")
+            .appendPath("store")
+            .appendPath("search")
+            .appendQueryParameter("q", query.trim())
+            .appendQueryParameter("c", "apps")
+            .build()
+            .toString()
+        context.openUrl(url)
+        onDismiss()
+    }
+
+    fun openApkMirror() {
+        val searchTerm = selectedPackage ?: query.trim()
+        val url = Uri.Builder()
+            .scheme("https")
+            .authority("www.apkmirror.com")
+            .appendQueryParameter("post_type", "app_release")
+            .appendQueryParameter("searchtype", "apk")
+            .appendQueryParameter("s", searchTerm)
+            .appendQueryParameter("bundles[]", "apk_files")
+            .build()
+            .toString()
+        context.openUrl(url)
+        onDismiss()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.find_apk_online)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.find_apk_online_dialog_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.apk_search_query_label)) },
+                    placeholder = { Text(stringResource(R.string.apk_search_query_hint)) }
+                )
+                Text(
+                    text = stringResource(R.string.apk_search_suggestions),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    apkFinderSuggestions.forEach { suggestion ->
+                        AssistChip(
+                            onClick = {
+                                onSuggestionClick(
+                                    context.getString(suggestion.labelRes),
+                                    suggestion.packageName
+                                )
+                            },
+                            label = { Text(stringResource(suggestion.labelRes)) }
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.apk_search_safety_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = ::openPlayStore,
+                    enabled = canSearch
+                ) {
+                    Text(stringResource(R.string.search_google_play))
+                }
+                FilledTonalButton(
+                    onClick = ::openApkMirror,
+                    enabled = canSearch
+                ) {
+                    Text(stringResource(R.string.search_apkmirror))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
 }
 
 private sealed interface AppListItem {
