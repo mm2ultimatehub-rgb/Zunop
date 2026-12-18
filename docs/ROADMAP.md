@@ -31,7 +31,8 @@
 - [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
 - [ ] Test background patch execution, cancellation, progress, and recoverable errors.
 - [x] Verify patched fixture APK package identity and v1/v2/v3 signature integrity after signing.
-- [ ] Review downloader providers and their source compatibility as separate modules.
+- [x] Add the Apps-screen APK finder and a Zunop-host-compatible APKMirror downloader module, including split-bundle merging and safe ZIP extraction.
+- [ ] Test APK Finder import and actual APK download/patch flow on a physical Android device; review additional downloader providers separately.
 
 ## Milestone 4 — release quality
 - [x] Automated Android debug build, package/version checks, and debug signature verification.
