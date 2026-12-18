@@ -111,7 +111,7 @@ Second \"item\" text"</string>
   <string name="safeguards_toggled_warning">Koruyucular açılıp kapatıldı</string>
   <string name="about">Hakkında</string>
   <string name="version_with_code">%1$s (%2$d)</string>
-  <string name="project_github">Zunop GitHub'da</string>
+  <string name="project_github">Zunop GitHub üzerinde</string>
   <string name="report_issue">Sorun bildir</string>
   <string name="about_zunop">Zunop nedir?</string>
   <string name="zunop_description">Zunop; APK dosyalarını incelemek, uyumlu açık kaynak yamalarını seçmek ve yamalanmış uygulamaları yönetmek için bağımsız bir Android çalışma alanıdır. Bileşenlerin özgün lisansları ve atıfları korunur.</string>
