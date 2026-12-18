@@ -7,10 +7,10 @@ import org.w3c.dom.Element
 private val orientationOption = stringOption(
     default = "System default",
     values = mapOf(
-        "System default" to "unspecified",
-        "Portrait" to "portrait",
-        "Landscape" to "landscape",
-        "Follow sensor" to "fullSensor",
+        "System default" to "System default",
+        "Portrait" to "Portrait",
+        "Landscape" to "Landscape",
+        "Follow sensor" to "Follow sensor",
     ),
     name = "Orientation",
     description = "Sets the screen orientation of launcher activities in the patched app.",
@@ -32,8 +32,13 @@ val zunopAppOrientationPatch = resourcePatch(
     orientationOption()
 
     apply {
-        val orientation = orientationOption.value
-            ?: throw IllegalStateException("An orientation must be selected.")
+        val orientation = when (orientationOption.value) {
+            "System default" -> null
+            "Portrait" -> "portrait"
+            "Landscape" -> "landscape"
+            "Follow sensor" -> "fullSensor"
+            else -> throw IllegalStateException("A valid orientation must be selected.")
+        }
 
         document("AndroidManifest.xml").use { manifest ->
             val activities = manifest.getElementsByTagName("activity")
@@ -49,7 +54,7 @@ val zunopAppOrientationPatch = resourcePatch(
             }
 
             launcherActivities.forEach { activity ->
-                if (orientation == "unspecified") {
+                if (orientation == null) {
                     activity.removeAttribute("android:screenOrientation")
                 } else {
                     activity.setAttribute("android:screenOrientation", orientation)
