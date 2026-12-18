@@ -30,8 +30,8 @@ def main() -> int:
         raise SystemExit(f"Zunop patch sources are missing: {SOURCE}")
 
     kotlin_files = sorted(SOURCE.rglob("*.kt"))
-    if len(kotlin_files) < 2:
-        raise SystemExit("Expected at least two Zunop-owned Kotlin patch files.")
+    if len(kotlin_files) < 4:
+        raise SystemExit("Expected all four Zunop-owned Kotlin patch files.")
 
     for path in kotlin_files:
         source_text = path.read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ def main() -> int:
         'source = "git@github.com:revanced/revanced-patches.git"',
         'source = "https://github.com/mm2ultimatehub-rgb/Zunop"',
     )
-    metadata = replace_once(metadata, 'author = "ReVanced"', 'author = "Zuno Community"')
+    metadata = replace_once(metadata, 'author = "ReVanced"', 'author = "Zunop Community"')
     metadata = replace_once(
         metadata,
         'website = "https://revanced.app"',
