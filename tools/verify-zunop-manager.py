@@ -167,6 +167,9 @@ check('com.revanced.manager.downloader' not in plugin_source and
       "APKMirror plugin must not depend on the upstream host package namespace.")
 check('merge(bundleWorkingDir)' in plugin_source and 'deleteRecursively()' in plugin_source,
       "APKMirror plugin must merge split bundles and remove temporary download files.")
+check('toAbsolutePath().normalize()' in plugin_source and
+      'outputFile.startsWith(extractionRoot)' in plugin_source,
+      "APKMirror plugin must block ZIP path traversal during bundle extraction.")
 check('android:label="@string/app_name"' in plugin_manifest,
       "APK Finder plugin manifest must define its Zunop-owned app label.")
 downloaders_workflow = read(ROOT / ".github/workflows/build-zunop-downloaders.yml")
