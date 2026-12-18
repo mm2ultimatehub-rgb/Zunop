@@ -110,6 +110,17 @@ Second \"item\" text"</string>
   <string name="advanced_description">API URL\'si, bellek sınırı, hata ayıklama</string>
   <string name="safeguards_toggled_warning">Koruyucular açılıp kapatıldı</string>
   <string name="about">Hakkında</string>
+  <string name="version_with_code">%1$s (%2$d)</string>
+  <string name="project_github">Zunop GitHub'da</string>
+  <string name="report_issue">Sorun bildir</string>
+  <string name="about_zunop">Zunop nedir?</string>
+  <string name="zunop_description">Zunop; APK dosyalarını incelemek, uyumlu açık kaynak yamalarını seçmek ve yamalanmış uygulamaları yönetmek için bağımsız bir Android çalışma alanıdır. Bileşenlerin özgün lisansları ve atıfları korunur.</string>
+  <string name="device_diagnostics">Cihaz tanılama</string>
+  <string name="diagnostics_privacy_note">Bu rapor, siz kopyalayıp paylaşmayı seçene kadar cihazınızda kalır.</string>
+  <string name="diagnostics_device_value">%1$s %2$s</string>
+  <string name="diagnostics_android_value">Android %1$s (SDK %2$d)</string>
+  <string name="copy_diagnostics">Tanılama raporunu kopyala</string>
+  <string name="diagnostics_copied">Tanılama raporu kopyalandı. Paylaşmadan önce içeriğini gözden geçirin.</string>
   <string name="about_app_name">%1$s hakkında</string>
   <string name="opensource_licenses">Açık kaynak lisansları</string>
   <string name="opensource_licenses_description">Bu uygulamayı yapmak için kullanılan tüm kütüphaneleri görüntüle</string>
