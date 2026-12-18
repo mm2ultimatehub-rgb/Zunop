@@ -601,4 +601,22 @@ Daha fazla ayrıntı görmek için yamalara tıklayın.</string>
     <item quantity="one">%d seçili</item>
     <item quantity="other">%d seçili</item>
   </plurals>
+
+  <string name="zunop_patch_category_ads">Reklamlar</string>
+  <string name="zunop_patch_category_playback">Oynatma</string>
+  <string name="zunop_patch_category_appearance">Görünüm</string>
+  <string name="zunop_patch_category_privacy">Gizlilik</string>
+  <string name="zunop_patch_category_downloads">İndirmeler</string>
+  <string name="zunop_patch_category_general">Genel</string>
+  <string name="zunop_patch_supported_apps">%1$d uygulama</string>
+  <string name="zunop_patch_supported_versions">%1$d sürüm</string>
+  <string name="zunop_patch_branding_title">Uygulama kimliği</string>
+  <string name="zunop_patch_large_screen_title">Tablet uyumluluğu</string>
+  <string name="zunop_patch_orientation_title">Ekran yönü</string>
+  <string name="zunop_patch_production_title">Yayın güvenliği ayarları</string>
+  <string name="zunop_source_original">ZUNOP ÖZGÜN</string>
+  <string name="zunop_source_upstream">ÜST KAYNAK</string>
+  <string name="zunop_source_custom">ÖZEL KAYNAK</string>
+  <string name="zunop_source_caption">YAMA KAYNAĞI</string>
+
 </resources>
