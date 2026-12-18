@@ -643,4 +643,22 @@ Tap them for more details.</string>
     <plurals name="selected_count">
         <item quantity="other">%d selected</item>
     </plurals>
+
+    <string name="zunop_patch_category_ads">Ads</string>
+    <string name="zunop_patch_category_playback">Playback</string>
+    <string name="zunop_patch_category_appearance">Appearance</string>
+    <string name="zunop_patch_category_privacy">Privacy</string>
+    <string name="zunop_patch_category_downloads">Downloads</string>
+    <string name="zunop_patch_category_general">General</string>
+    <string name="zunop_patch_supported_apps">%1$d apps</string>
+    <string name="zunop_patch_supported_versions">%1$d versions</string>
+    <string name="zunop_patch_branding_title">App identity</string>
+    <string name="zunop_patch_large_screen_title">Tablet compatibility</string>
+    <string name="zunop_patch_orientation_title">Screen orientation</string>
+    <string name="zunop_patch_production_title">Production safety flags</string>
+    <string name="zunop_source_original">ZUNOP ORIGINAL</string>
+    <string name="zunop_source_upstream">UPSTREAM</string>
+    <string name="zunop_source_custom">CUSTOM SOURCE</string>
+    <string name="zunop_source_caption">PATCH SOURCE</string>
+
 </resources>
