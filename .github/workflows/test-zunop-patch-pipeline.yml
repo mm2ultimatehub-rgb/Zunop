@@ -127,12 +127,12 @@ jobs:
           public final class GenerateZunopBks {
               public static void main(String[] args) throws Exception {
                   if (args.length != 1) throw new IllegalArgumentException("Expected output BKS path");
-                  var pair = new ApkSigner().newPrivateKeyCertificatePair(
+                  var pair = ApkSigner.INSTANCE.newPrivateKeyCertificatePair(
                       "Zunop Patch Test",
                       new Date(System.currentTimeMillis() + 3650L * 24 * 60 * 60 * 1000)
                   );
                   var entry = new ApkSigner.KeyStoreEntry("zunop-test", "changeit", pair);
-                  KeyStore keyStore = new ApkSigner().newKeyStore(Set.of(entry));
+                  KeyStore keyStore = ApkSigner.INSTANCE.newKeyStore(Set.of(entry));
                   try (FileOutputStream output = new FileOutputStream(args[0])) {
                       keyStore.store(output, "changeit".toCharArray());
                   }
