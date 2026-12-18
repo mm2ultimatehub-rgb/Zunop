@@ -46,6 +46,7 @@ import app.zunop.manager.util.PM
 import app.zunop.manager.util.PatchSelection
 import app.zunop.manager.util.tag
 import com.topjohnwu.superuser.Shell
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -119,6 +120,8 @@ class PatcherWorker(
         try {
             // This does not always show up for some reason.
             setForeground(getForegroundInfo())
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.d(tag, "Failed to set foreground info:", e)
         }
@@ -126,17 +129,16 @@ class PatcherWorker(
         val wakeLock: PowerManager.WakeLock =
             (applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$tag::Patcher")
-                .apply {
-                    acquire(10 * 60 * 1000L)
-                    Log.d(tag, "Acquired wakelock.")
-                }
-
-        val args = workerRepository.claimInput(this)
 
         return try {
+            // Keep the CPU awake for the complete patch operation. The lock must also be
+            // released when claiming the worker input fails or the work is cancelled.
+            wakeLock.acquire()
+            Log.d(tag, "Acquired wakelock.")
+            val args = workerRepository.claimInput(this)
             runPatcher(args)
         } finally {
-            wakeLock.release()
+            if (wakeLock.isHeld) wakeLock.release()
         }
     }
 
@@ -245,6 +247,9 @@ class PatcherWorker(
 
             Log.i(tag, "Patching succeeded".logFmt())
             Result.success()
+        } catch (e: CancellationException) {
+            // WorkManager cancellation is control flow, not a patch failure.
+            throw e
         } catch (e: ProcessRuntime.RemoteFailureException) {
             Log.e(
                 tag,
