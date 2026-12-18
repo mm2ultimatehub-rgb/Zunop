@@ -46,7 +46,8 @@
 - [x] Smoke-test the Gradle Release signing path using a disposable CI-only BKS/JKS-compatible test key and verify the output APK certificate.
 - [ ] Configure and verify the private release keystore secrets, then publish the first signed APK.
 - [x] Generate an SPDX 2.3 source-snapshot SBOM, SHA-256 inventory of license/notice files, and a submodule-reference report; CI reconciles all 50 source snapshots and 23 declared submodule references.
-- [ ] Generate a resolved runtime dependency SBOM for each distributable APK and complete manual per-component license/redistribution review.
+- [x] Generate an SPDX 2.3 SBOM and AboutLibraries compliance report for the Android Manager Release dependency set in CI.
+- [ ] Generate equivalent resolved dependency SBOMs for GmsCore and the separately distributed APK Finder module; complete manual per-component license/redistribution review.
 - [ ] Review all 23 submodule references for availability, exact commit pinning, license terms, and relevance to shipped components.
 - [ ] Add reproducible release notes and source provenance to public releases.
 - [x] Complete the curated GmsCore companion artifact and package-ID verification.
