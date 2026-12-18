@@ -30,11 +30,13 @@
 - [x] Run the CLI patch smoke test against the repository-owned Android fixture: apply Change package name, verify the resulting application ID, and validate APK signatures.
 - [ ] Verify package/version compatibility safeguards and patch catalogue behavior.
 - [x] Add an isolated Zunop-owned patch source layer with four opt-in manifest patches and a metadata-branded combined bundle.
-- [ ] Complete CI compilation and fixture APK verification for every Zunop-owned patch; then test the Manager import path on a physical device.
+- [x] Compile and fixture-verify all four Zunop-owned patches in CI; apply them alongside upstream patches and verify the resulting APK.
+- [ ] Test the Manager import path on a physical device.
 - [ ] Test background patch execution, cancellation, progress, and recoverable errors.
 - [x] Verify patched fixture APK package identity and v1/v2/v3 signature integrity after signing.
 - [x] Add the Apps-screen APK finder and a Zunop-host-compatible APKMirror downloader module, including split-bundle merging and safe ZIP extraction.
 - [ ] Test APK Finder import and actual APK download/patch flow on a physical Android device; review additional downloader providers separately.
+- [x] Preserve WorkManager cancellation semantics, release the patch wake lock on all exit paths, and report accurate/indeterminate downloader byte progress.
 
 ## Milestone 4 — release quality
 - [x] Automated Android debug build, package/version checks, and debug signature verification.
