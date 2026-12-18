@@ -661,4 +661,5 @@ Tap them for more details.</string>
     <string name="zunop_source_custom">CUSTOM SOURCE</string>
     <string name="zunop_source_caption">PATCH SOURCE</string>
 
+    <string name="zunop_patch_incompatible">Version mismatch</string>
 </resources>
