@@ -25,6 +25,7 @@ The **Apps** screen now has a **Find APK online** entry. It includes quick picks
 
 - **Google Play** opens the official Play Store listing/search when available.
 - **APKMirror** opens an APKMirror search. Check the developer, exact package ID, version, architecture and variant before downloading. Avoid advertisements and fake download buttons.
+- For a suggested app, **Continue in Zunop** opens that package in the app-source selector. When the APK Finder downloader is available, choose **APKMirror** there to search/download the package inside Zunop.
 - After downloading an APK in the browser, return to Zunop and use **Select from storage** to choose that APK for patching.
 
 The online finder is a search/source launcher, not a promise that every app has a compatible patch. The patch catalogue still decides which patches are available for a package and version.
