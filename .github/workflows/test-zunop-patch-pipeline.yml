@@ -9,6 +9,9 @@ on:
       - "upstream/compatibility/revanced-patcher-v22.0.2-dev.1/**"
       - "upstream/compatibility/revanced-library-v4.0.0/**"
       - "tests/patch-fixture/**"
+      - "zunop-patches/**"
+      - "tools/stage-zunop-patches.py"
+      - "tools/verify-zunop-patches.py"
       - ".github/workflows/test-zunop-patch-pipeline.yml"
   workflow_dispatch:
 
@@ -39,6 +42,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Verify Zunop-owned patch sources
+        run: python3 tools/verify-zunop-patches.py
+
+      - name: Stage Zunop-owned patches and bundle identity
+        run: python3 tools/stage-zunop-patches.py
 
       - name: Configure Android SDK
         shell: bash
@@ -92,17 +101,22 @@ jobs:
           grep -F "Package name: com.google.android.youtube" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "Default: app.revanced" "$RUNNER_TEMP/youtube-patches.txt"
           grep -F "20.40.45" "$RUNNER_TEMP/youtube-patches.txt"
+          java -Djava.awt.headless=true -jar "$CLI" list-patches --patches "$RVP" --bypass-verification --packages --versions --options > "$RUNNER_TEMP/zunop-patches.txt"
+          grep -F "Name: Zunop App Branding" "$RUNNER_TEMP/zunop-patches.txt"
+          grep -F "Name: Zunop Large Screen Compatibility" "$RUNNER_TEMP/zunop-patches.txt"
 
-      - name: Apply and verify a real patch on the fixture APK
+      - name: Apply and verify upstream and Zunop patches on the fixture APK
         shell: bash
         run: |
           set -Eeuo pipefail
           RVP="$(find upstream/gitlab/revanced-patches/patches/build/libs -maxdepth 1 -type f -name '*.rvp' -print -quit)"
           CLI="$(find upstream/github/revanced-cli/build/libs -maxdepth 1 -type f -name '*all.jar' -print -quit)"
           KEYSTORE="$RUNNER_TEMP/zunop-patch-test.bks"
-          OUTPUT="$RUNNER_TEMP/zunop-patch-fixture-patched.apk"
+          OUTPUT_PACKAGE="$RUNNER_TEMP/zunop-patch-fixture-repackaged.apk"
+          OUTPUT_BRANDING="$RUNNER_TEMP/zunop-patch-fixture-branded.apk"
+          OUTPUT_LARGE_SCREEN="$RUNNER_TEMP/zunop-patch-fixture-large-screen.apk"
           GENERATOR="$RUNNER_TEMP/GenerateZunopBks.java"
-          trap 'rm -f "$KEYSTORE" "$OUTPUT" "$GENERATOR" "$RUNNER_TEMP/GenerateZunopBks.class"' EXIT
+          trap 'rm -f "$KEYSTORE" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN" "$GENERATOR" "$RUNNER_TEMP/GenerateZunopBks.class"' EXIT
           cat > "$GENERATOR" <<'JAVA'
           import app.revanced.library.ApkSigner;
           import java.io.FileOutputStream;
@@ -113,12 +127,12 @@ jobs:
           public final class GenerateZunopBks {
               public static void main(String[] args) throws Exception {
                   if (args.length != 1) throw new IllegalArgumentException("Expected output BKS path");
-                  var pair = ApkSigner.INSTANCE.newPrivateKeyCertificatePair(
+                  var pair = new ApkSigner().newPrivateKeyCertificatePair(
                       "Zunop Patch Test",
                       new Date(System.currentTimeMillis() + 3650L * 24 * 60 * 60 * 1000)
                   );
                   var entry = new ApkSigner.KeyStoreEntry("zunop-test", "changeit", pair);
-                  KeyStore keyStore = ApkSigner.INSTANCE.newKeyStore(Set.of(entry));
+                  KeyStore keyStore = new ApkSigner().newKeyStore(Set.of(entry));
                   try (FileOutputStream output = new FileOutputStream(args[0])) {
                       keyStore.store(output, "changeit".toCharArray());
                   }
@@ -127,17 +141,30 @@ jobs:
           JAVA
           javac -cp "$CLI" -d "$RUNNER_TEMP" "$GENERATOR"
           java -cp "$CLI:$RUNNER_TEMP" GenerateZunopBks "$KEYSTORE"
-          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "Package name=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT" "$FIXTURE_APK"
-          test -s "$OUTPUT"
+
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "Package name=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_PACKAGE" "$FIXTURE_APK"
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop App Branding" --options "Display name=Zunop Test" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_BRANDING" "$FIXTURE_APK"
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop Large Screen Compatibility" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_LARGE_SCREEN" "$FIXTURE_APK"
+
+          test -s "$OUTPUT_PACKAGE"
+          test -s "$OUTPUT_BRANDING"
+          test -s "$OUTPUT_LARGE_SCREEN"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          "$AAPT" dump badging "$OUTPUT" | grep -F "name='app.zunop.patchfixture.repackaged'"
-          "$APKSIGNER" verify --verbose "$OUTPUT"
-          echo "Real patch application succeeded." >> "$GITHUB_STEP_SUMMARY"
-          echo "- Fixture package: app.zunop.patchfixture" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Patched package: app.zunop.patchfixture.repackaged" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Patch: Change package name" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum "$FIXTURE_APK" "$OUTPUT"
+          "$AAPT" dump badging "$OUTPUT_PACKAGE" | grep -F "name='app.zunop.patchfixture.repackaged'"
+          "$AAPT" dump badging "$OUTPUT_BRANDING" | grep -F "application-label:'Zunop Test'"
+          "$AAPT" dump xmltree "$OUTPUT_LARGE_SCREEN" AndroidManifest.xml > "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
+          grep -F "supports-screens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
+          grep -F "android:largeScreens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
+          grep -F "android:xlargeScreens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
+          "$APKSIGNER" verify --verbose "$OUTPUT_PACKAGE"
+          "$APKSIGNER" verify --verbose "$OUTPUT_BRANDING"
+          "$APKSIGNER" verify --verbose "$OUTPUT_LARGE_SCREEN"
+          echo "Upstream and Zunop patch application checks succeeded." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Upstream patch: Change package name" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Zunop patch: App branding (verified with aapt)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Zunop patch: Large screen compatibility (verified in manifest)" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$FIXTURE_APK" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN"
 
       - name: Upload integration-verified patch bundle
         uses: actions/upload-artifact@v4
