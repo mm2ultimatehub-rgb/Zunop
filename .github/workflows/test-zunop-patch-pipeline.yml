@@ -104,6 +104,8 @@ jobs:
           java -Djava.awt.headless=true -jar "$CLI" list-patches --patches "$RVP" --bypass-verification --packages --versions --options > "$RUNNER_TEMP/zunop-patches.txt"
           grep -F "Name: Zunop App Branding" "$RUNNER_TEMP/zunop-patches.txt"
           grep -F "Name: Zunop Large Screen Compatibility" "$RUNNER_TEMP/zunop-patches.txt"
+          grep -F "Name: Zunop App Orientation" "$RUNNER_TEMP/zunop-patches.txt"
+          grep -F "Name: Zunop Production Manifest" "$RUNNER_TEMP/zunop-patches.txt"
 
       - name: Apply and verify upstream and Zunop patches on the fixture APK
         shell: bash
@@ -115,8 +117,10 @@ jobs:
           OUTPUT_PACKAGE="$RUNNER_TEMP/zunop-patch-fixture-repackaged.apk"
           OUTPUT_BRANDING="$RUNNER_TEMP/zunop-patch-fixture-branded.apk"
           OUTPUT_LARGE_SCREEN="$RUNNER_TEMP/zunop-patch-fixture-large-screen.apk"
+          OUTPUT_ORIENTATION="$RUNNER_TEMP/zunop-patch-fixture-landscape.apk"
+          OUTPUT_PRODUCTION="$RUNNER_TEMP/zunop-patch-fixture-production.apk"
           GENERATOR="$RUNNER_TEMP/GenerateZunopBks.java"
-          trap 'rm -f "$KEYSTORE" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN" "$GENERATOR" "$RUNNER_TEMP/GenerateZunopBks.class"' EXIT
+          trap 'rm -f "$KEYSTORE" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN" "$OUTPUT_ORIENTATION" "$OUTPUT_PRODUCTION" "$GENERATOR" "$RUNNER_TEMP/GenerateZunopBks.class"' EXIT
           cat > "$GENERATOR" <<'JAVA'
           import app.revanced.library.ApkSigner;
           import java.io.FileOutputStream;
@@ -145,10 +149,14 @@ jobs:
           java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Change package name" --options "Package name=app.zunop.patchfixture.repackaged" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_PACKAGE" "$FIXTURE_APK"
           java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop App Branding" --options "Display name=Zunop Test" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_BRANDING" "$FIXTURE_APK"
           java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop Large Screen Compatibility" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_LARGE_SCREEN" "$FIXTURE_APK"
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop App Orientation" --options "Orientation=Landscape" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_ORIENTATION" "$FIXTURE_APK"
+          java -Djava.awt.headless=true -jar "$CLI" patch --patches "$RVP" --bypass-verification --exclusive --enable "Zunop Production Manifest" --keystore "$KEYSTORE" --keystore-password changeit --keystore-entry-alias zunop-test --keystore-entry-password changeit --out "$OUTPUT_PRODUCTION" "$FIXTURE_APK"
 
           test -s "$OUTPUT_PACKAGE"
           test -s "$OUTPUT_BRANDING"
           test -s "$OUTPUT_LARGE_SCREEN"
+          test -s "$OUTPUT_ORIENTATION"
+          test -s "$OUTPUT_PRODUCTION"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$AAPT" dump badging "$OUTPUT_PACKAGE" | grep -F "name='app.zunop.patchfixture.repackaged'"
@@ -157,14 +165,24 @@ jobs:
           grep -F "supports-screens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
           grep -F "android:largeScreens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
           grep -F "android:xlargeScreens" "$RUNNER_TEMP/zunop-large-screen-manifest.txt"
+          "$AAPT" dump xmltree "$OUTPUT_ORIENTATION" AndroidManifest.xml > "$RUNNER_TEMP/zunop-orientation-manifest.txt"
+          grep -F "screenOrientation" "$RUNNER_TEMP/zunop-orientation-manifest.txt"
+          grep -F "landscape" "$RUNNER_TEMP/zunop-orientation-manifest.txt"
+          "$AAPT" dump xmltree "$OUTPUT_PRODUCTION" AndroidManifest.xml > "$RUNNER_TEMP/zunop-production-manifest.txt"
+          grep -F "android:debuggable" "$RUNNER_TEMP/zunop-production-manifest.txt"
+          grep -F "android:testOnly" "$RUNNER_TEMP/zunop-production-manifest.txt"
           "$APKSIGNER" verify --verbose "$OUTPUT_PACKAGE"
           "$APKSIGNER" verify --verbose "$OUTPUT_BRANDING"
           "$APKSIGNER" verify --verbose "$OUTPUT_LARGE_SCREEN"
+          "$APKSIGNER" verify --verbose "$OUTPUT_ORIENTATION"
+          "$APKSIGNER" verify --verbose "$OUTPUT_PRODUCTION"
           echo "Upstream and Zunop patch application checks succeeded." >> "$GITHUB_STEP_SUMMARY"
           echo "- Upstream patch: Change package name" >> "$GITHUB_STEP_SUMMARY"
           echo "- Zunop patch: App branding (verified with aapt)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Zunop patch: Large screen compatibility (verified in manifest)" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum "$FIXTURE_APK" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN"
+          echo "- Zunop patch: App orientation (verified in manifest)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Zunop patch: Production manifest flags (verified in manifest)" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$FIXTURE_APK" "$OUTPUT_PACKAGE" "$OUTPUT_BRANDING" "$OUTPUT_LARGE_SCREEN" "$OUTPUT_ORIENTATION" "$OUTPUT_PRODUCTION"
 
       - name: Upload integration-verified patch bundle
         uses: actions/upload-artifact@v4
