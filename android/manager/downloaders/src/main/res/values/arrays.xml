@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="app.zunop.manager.downloader.classes">
+        <item>app.zunop.manager.downloaders.apkmirror.APKMirrorDownloaderKt</item>
+    </string-array>
+</resources>
