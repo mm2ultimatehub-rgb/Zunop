@@ -116,9 +116,9 @@ check("tests/patch-fixture/**" in patch_workflow and
 about_screen = read(APP / "app/src/main/java/app/zunop/manager/ui/screen/settings/AboutSettingsScreen.kt")
 about_view_model = read(APP / "app/src/main/java/app/zunop/manager/ui/viewmodel/AboutViewModel.kt")
 about_strings = read(APP / "app/src/main/res/values/strings.xml")
-check("api.github.com/repos/mm2ultimatehub-rgb/Zunop" in about_screen,
+check("https://github.com/mm2ultimatehub-rgb/Zunop" in about_screen,
       "About screen must link to the Zunop repository.")
-check("api.github.com/repos/mm2ultimatehub-rgb/Zunop/issues/new/choose" in about_screen,
+check("https://github.com/mm2ultimatehub-rgb/Zunop/issues/new/choose" in about_screen,
       "About screen must link feedback to Zunop issues.")
 check("Build.SUPPORTED_ABIS" in about_screen and "Build.VERSION.SDK_INT" in about_screen,
       "About diagnostics must include Android and ABI information.")
