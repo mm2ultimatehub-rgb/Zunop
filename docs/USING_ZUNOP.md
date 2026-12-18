@@ -19,6 +19,29 @@ The repository CI produces a ReVanced patch bundle file named patches-6.1.0.rvp.
 
 The app's local patch source implementation copies the selected binary file into its internal patch-bundle store and loads it with the PatchBundle reader. The original API patch source remains separate; importing this RVP adds a local source rather than replacing the configured API.
 
+## Find APKs for apps such as YouTube Music
+
+The **Apps** screen now has a **Find APK online** entry. It includes quick picks for YouTube, YouTube Music, YouTube Studio, YouTube Kids, Spotify, Telegram, Instagram and Chrome. You can also type any app name or Android package name.
+
+- **Google Play** opens the official Play Store listing/search when available.
+- **APKMirror** opens an APKMirror search. Check the developer, exact package ID, version, architecture and variant before downloading. Avoid advertisements and fake download buttons.
+- After downloading an APK in the browser, return to Zunop and use **Select from storage** to choose that APK for patching.
+
+The online finder is a search/source launcher, not a promise that every app has a compatible patch. The patch catalogue still decides which patches are available for a package and version.
+
+## Use the built-in APKMirror downloader
+
+Zunop now includes a separate host-compatible APKMirror downloader module at `android/manager/downloaders/`. It is built against Zunop's own `:api` module, not the upstream ReVanced Manager package namespace. The plugin opens APKMirror inside the host downloader WebView, downloads the selected APK, and merges supported split bundles before Zunop validates the resulting package name and version.
+
+1. Open **Settings → Downloads → Downloaders**.
+2. Choose **Add downloader → Select from storage**.
+3. Download the `zunop-apk-finder-apk` artifact from the **Build Zunop APK Finder Downloader** GitHub Actions run, extract the APK from the ZIP, then select it.
+4. Open the app you want to patch. In its APK source selector, choose **APKMirror** to search for the matching package/version.
+
+The CI plugin APK is a debug-signed test build, not a public stable plugin release. Only install downloader plugins you trust: a downloader runs code inside the Manager process. The APK Finder plugin does not silently install apps or bypass Zunop's package/version checks.
+
+The separate Play Store downloader source is intentionally not enabled: the imported upstream source currently comments it out because its Google sign-in flow is broken. The Apps screen links to Google Play's ordinary official listing/search instead; it does not ask for or collect a Google password.
+
 ## Choose an app and patches
 
 1. Return to Apps.
