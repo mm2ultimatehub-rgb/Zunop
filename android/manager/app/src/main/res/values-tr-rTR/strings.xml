@@ -241,7 +241,7 @@ Daha önce bu kaynaktan yüklenmiş uygulamaları güncelleyemeyeceksiniz.</stri
   <string name="search_apps">Uygulamaları ara…</string>
   <string name="find_apk_online">İnternetten APK bul</string>
   <string name="use_in_zunop">ZUNOP içinde devam et</string>
-  <string name="apk_search_zunop_note">ZUNOP APK Finder indiricisi eklendiyse uygulama kaynağı seçicisi açılır ve paket/sürümü ZUNOP içinde arayabilirsin. Eklenti yoksa tarayıcıda APKMirror sayfasını açıp indirdiğin APK'yı depolamadan seç.</string>
+  <string name="apk_search_zunop_note">ZUNOP APK Finder indiricisi eklendiyse uygulama kaynağı seçicisi açılır ve paket/sürümü ZUNOP içinde arayabilirsin. Eklenti yoksa tarayıcıda APKMirror sayfasını açıp indirdiğin APK dosyasını depolamadan seç.</string>
   <string name="find_apk_online_description">Yama yapmak istediğin uygulamayı Google Play veya APKMirror üzerinde ara</string>
   <string name="find_apk_online_dialog_description">Uygulama adıyla veya paket adıyla ara. Açmak istediğin kaynağı seç.</string>
   <string name="apk_search_query_label">Uygulama adı veya paket adı</string>
