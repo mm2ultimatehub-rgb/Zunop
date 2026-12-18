@@ -66,12 +66,18 @@ jobs:
           find "$GITHUB_WORKSPACE/reports/manager-runtime-compliance" -type f -print
           test -n "$(find "$GITHUB_WORKSPACE/reports/manager-runtime-compliance" -type f -print -quit)"
           # AboutLibraries emits Maven coordinates containing colons in file paths.
-          # Zip the report before artifact upload so the artifact service sees one safe filename.
-          (cd "$GITHUB_WORKSPACE/reports" && zip -qr manager-runtime-compliance.zip manager-runtime-compliance)
+          # Archive only that directory; upload the readable reports separately.
+          (cd "$GITHUB_WORKSPACE/reports/manager-runtime-compliance" && zip -qr dependencies.zip dependencies)
       - name: Upload Manager dependency license report
         uses: actions/upload-artifact@v4
         with:
           name: zunop-manager-runtime-license-report
-          path: reports/manager-runtime-compliance.zip
+          path: |
+            reports/manager-runtime-compliance/export.csv
+            reports/manager-runtime-compliance/export.txt
+            reports/manager-runtime-compliance/find-libraries.txt
+            reports/manager-runtime-compliance/manager-release-dependencies.csv
+            reports/manager-runtime-compliance/zunop-manager-release-runtime.spdx.json
+            reports/manager-runtime-compliance/dependencies.zip
           if-no-files-found: error
           retention-days: 90
