@@ -48,7 +48,8 @@
 - [x] Generate an SPDX 2.3 source-snapshot SBOM, SHA-256 inventory of license/notice files, and a submodule-reference report; CI reconciles all 50 source snapshots and 23 declared submodule references.
 - [x] Generate an SPDX 2.3 SBOM and AboutLibraries compliance report for the Android Manager Release dependency set in CI.
 - [ ] Generate equivalent resolved dependency SBOMs for GmsCore and the separately distributed APK Finder module; complete manual per-component license/redistribution review.
-- [ ] Review all 23 submodule references for availability, exact commit pinning, license terms, and relevance to shipped components.
+- [x] Inventory and classify all 23 submodule declarations; document 22 recorded commit pins and the one ARSCLib declaration with no gitlink commit in docs/SUBMODULE_AUDIT.md.
+- [ ] Verify remote availability and license terms for the 22 pinned references, determine which are needed by shipped components, and resolve the orphaned ARSCLib declaration.
 - [ ] Add reproducible release notes and source provenance to public releases.
 - [x] Complete the curated GmsCore companion artifact and package-ID verification.
 - [x] Document GmsCore signing/distribution requirements.
