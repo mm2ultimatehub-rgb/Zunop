@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "upstream/gitlab/revanced-patches/**"
+      - "zunop-patches/**"
+      - "tools/stage-zunop-patches.py"
+      - "tools/verify-zunop-patches.py"
       - ".github/workflows/build-zunop-patches.yml"
   workflow_dispatch:
 
@@ -40,6 +43,14 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Zunop-owned patch sources
+        working-directory: .
+        run: python3 tools/verify-zunop-patches.py
+
+      - name: Stage Zunop-owned patches and bundle identity
+        working-directory: .
+        run: python3 tools/stage-zunop-patches.py
 
       - name: Build Android patch bundle
         run: |
