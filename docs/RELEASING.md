@@ -19,7 +19,18 @@ Configure these repository Actions secrets first:
 | `KEY_ALIAS` | Signing key alias |
 | `KEY_PASSWORD` | Private-key entry password |
 
-Encode the JKS locally with `base64 -w 0 my-release-key.jks`. Never commit the keystore, passwords, or encoded value to Git. The workflow writes the key only to the temporary runner and removes it when the job finishes.
+Create a permanent Manager key locally if you do not already have one (keep it backed up; do not regenerate it for later updates):
+
+```bash
+keytool -genkeypair -v -storetype JKS \
+  -keystore zunop-manager-release.jks \
+  -alias zunop-manager -keyalg RSA -keysize 4096 \
+  -validity 10000 -dname "CN=Zunop Android Release"
+keytool -list -v -keystore zunop-manager-release.jks -alias zunop-manager
+base64 -w 0 zunop-manager-release.jks
+```
+
+Set the prompted store password as `KEYSTORE_PASSWORD`, the alias as `KEY_ALIAS`, and the private-key password as `KEY_PASSWORD`. Save the Base64 output as `KEYSTORE`. Never commit the keystore, passwords, or encoded value to Git. Back up the JKS securely offline: Android will reject future in-place updates if the original signing identity is lost or replaced. The workflow writes the key only to the temporary runner and removes it when the job finishes.
 
 The generated RVP patch bundle is attached separately from the APK. It currently has no PGP signature sidecar; the repository CI reproduces it, but the CLI smoke test bypasses cryptographic patch-bundle verification. Treat it as a trusted repository release asset, not as a cryptographically signed patch bundle.
 
