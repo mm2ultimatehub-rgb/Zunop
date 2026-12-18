@@ -225,6 +225,11 @@ fun AboutSettingsScreen(
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
+                        text = stringResource(R.string.diagnostics_privacy_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
                         text = stringResource(
                             R.string.diagnostics_device_value,
                             Build.MANUFACTURER,
