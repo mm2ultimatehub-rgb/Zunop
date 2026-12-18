@@ -66,7 +66,7 @@ def main() -> int:
         'website = "https://revanced.app"',
         'website = "https://github.com/mm2ultimatehub-rgb/Zunop"',
     )
-    metadata = metadata.replace('        contact = "patches@revanced.app"\n', "")
+    metadata = replace_once(metadata, 'contact = "patches@revanced.app"', 'contact = "Zunop Community via GitHub Issues"')
     BUILD_FILE.write_text(metadata, encoding="utf-8")
 
     print(f"Staged {len(kotlin_files)} Zunop patches:")
