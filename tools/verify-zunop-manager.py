@@ -245,6 +245,21 @@ check('revanced-library = "4.0.0"' in catalog, "Pinned ReVanced Library version 
 check('name = "patcher-android"' in catalog, "Android patcher dependency is missing.")
 check('name = "library-android"' in catalog, "Android library dependency is missing.")
 
+# Package/version compatibility safeguards must have executable regression coverage.
+compatibility_test = read(APP / "app/src/test/java/app/zunop/manager/patcher/patch/PatchCompatibilityTest.kt")
+for marker in (
+    "universalPatchSupportsAnyPackageAndVersion",
+    "packageWithoutVersionListSupportsEveryVersionForThatPackageOnly",
+    "versionRestrictedPatchRequiresExactSupportedVersion",
+    "scopedBundleSeparatesCompatibleIncompatibleAndUniversalPatches",
+):
+    check(marker in compatibility_test, f"Missing patch compatibility regression test: {marker}")
+check('testImplementation("junit:junit:4.13.2")' in read(APP / "app/build.gradle.kts"),
+      "Patch compatibility tests must have their JUnit dependency.")
+android_workflow = read(ROOT / ".github/workflows/build-zunop-android.yml")
+check(":app:testDebugUnitTest" in android_workflow,
+      "Android CI must run the patch compatibility unit tests.")
+
 # The Manager app updater must use Zunop Releases, not ReVanced releases.
 api = read(APP / "app/src/main/java/app/zunop/manager/network/api/ReVancedAPI.kt")
 check("api.github.com/repos/mm2ultimatehub-rgb/Zunop/releases" in api,
