@@ -1,24 +1,31 @@
 # Zunop-owned patches
 
-This directory contains original Zunop patch definitions. They are kept outside the imported upstream source snapshot so source refreshes cannot overwrite them.
+This directory contains original Zunop patch definitions. They live outside the imported upstream snapshot so scheduled source refreshes cannot overwrite our work.
 
-## Current patches
+## Zunop patch catalogue
 
-- **Zunop App Branding** — sets the Android application label and launcher activity labels. The original package ID is preserved. The display name can be changed in the patch options.
-- **Zunop Large Screen Compatibility** — adds Android large and extra-large screen declarations. This only affects Android screen compatibility and install filtering; it does not rewrite layouts or guarantee that an app is tablet-adaptive.
+| Patch | What it changes | Guardrails |
+|---|---|---|
+| **Zunop App Branding** | Sets the app label and launcher activity labels. The default label is **Zunop**; a custom display name can be selected. | Keeps the original package ID, app code and signing identity unchanged. |
+| **Zunop Large Screen Compatibility** | Declares Android large and extra-large screen support. | Does not rewrite layouts or claim to make a phone-only interface tablet-adaptive. |
+| **Zunop App Orientation** | Lets the user choose system default, portrait, landscape or sensor-driven orientation for launcher activities. | Does not force every internal activity into one orientation. |
+| **Zunop Production Manifest** | Sets the manifest's `android:debuggable` and `android:testOnly` flags to `false`. | Does not sign the APK, alter its certificate, or bypass platform verification. |
 
-Both patches are opt-in and apply at the Android resource/manifest layer. They do not ship APK binaries, alter application signing keys, or bypass app authentication.
+All four patches are opt-in and operate on Android manifest resources. Each patch has a separate `app.zunop.patches` Kotlin namespace and a descriptive name, so it remains distinguishable from inherited compatibility patches.
 
-## Build
+## Source and licensing
 
-The patch workflows stage these sources into the imported patch project under the separate `app.zunop.patches` package immediately before Gradle compilation. The generated bundle retains upstream compatibility patches and includes Zunop additions. Its manifest identifies Zunop as the bundle maintainer while the upstream-derived patch sources and their license notices remain in place.
+The imported ReVanced-derived patch source remains under `upstream/gitlab/revanced-patches/` with its original attribution and GPL-3.0 license notices. Zunop's original additions are stored in this directory and staged into the build only at CI/local build time. The generated bundle includes both sets; it is not a claim that upstream code was authored by Zunop.
 
-Run locally from the repository root:
+## Build and validation
+
+Run from the repository root:
 
 ```bash
+python3 tools/verify-zunop-patches.py
 python3 tools/stage-zunop-patches.py
 cd upstream/gitlab/revanced-patches
 ./gradlew :patches:buildAndroid
 ```
 
-The CI workflow also verifies that both Zunop patches are discoverable and applies them to a small test APK before publishing the integration artifact.
+The GitHub Actions patch pipeline lists each Zunop patch in the built RVP, applies each one to a small repository-owned Android fixture, inspects the changed manifest with Android build tools, and verifies the output APK signatures. That fixture test checks the patch mechanics; it does not establish compatibility with every third-party app version. Real-device testing against legally obtained target APKs remains a separate release gate.
