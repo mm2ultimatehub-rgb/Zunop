@@ -22,15 +22,22 @@ fun buildBundleSections(
     fun PatchInfo.matchesSearchQuery(): Boolean {
         if (query.isBlank()) return true
 
-        return name.contains(query, ignoreCase = true) ||
-                description?.contains(query, ignoreCase = true) == true ||
-                compatiblePackages?.any { pkg ->
-                    pkg.packageName.contains(query, ignoreCase = true)
-                } == true
+        val presentation = presentPatch(name, description)
+        return presentation.searchableText.contains(query, ignoreCase = true) ||
+            cleanPatchDisplayName(name).contains(query, ignoreCase = true) ||
+            presentation.category.name.contains(query, ignoreCase = true) ||
+            compatiblePackages?.any { pkg ->
+                pkg.packageName.contains(query, ignoreCase = true) ||
+                    pkg.versions?.any { it.contains(query, ignoreCase = true) } == true
+            } == true ||
+            options?.any { option ->
+                option.name.contains(query, ignoreCase = true) ||
+                    option.description.contains(query, ignoreCase = true)
+            } == true
     }
 
     fun List<PatchInfo>.searched() = filter {
-        if (query.isBlank()) it.matchesPackageFilter() else it.matchesSearchQuery() && it.matchesPackageFilter()
+        (it.matchesSearchQuery()) && it.matchesPackageFilter()
     }
 
     return bundles.mapNotNull { bundle ->
