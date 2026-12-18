@@ -132,7 +132,7 @@ fun PatchItem(
                     }
                     if (!compatible) {
                         PatchTag(
-                            text = stringResource(R.string.incompatible),
+                            text = stringResource(R.string.zunop_patch_incompatible),
                             emphasized = false
                         )
                     }
