@@ -31,6 +31,8 @@ The **Apps** screen now has a **Find APK online** entry. It includes quick picks
 The online finder is a search/source launcher, not a promise that every app has a compatible patch. The patch catalogue still decides which patches are available for a package and version.
 
 ## Use the built-in APKMirror downloader
+The first verified plugin build is available as the `zunop-apk-finder-apk` artifact from [GitHub Actions run 3](https://github.com/mm2ultimatehub-rgb/Zunop/actions/runs/50219309895). It is a debug-signed test APK, not a public stable Release.
+
 
 Zunop now includes a separate host-compatible APKMirror downloader module at `android/manager/downloaders/`. It is built against Zunop's own `:api` module, not the upstream ReVanced Manager package namespace. The plugin opens APKMirror inside the host downloader WebView, downloads the selected APK, and merges supported split bundles before Zunop validates the resulting package name and version.
 
