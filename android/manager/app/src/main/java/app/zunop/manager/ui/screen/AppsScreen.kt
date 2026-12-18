@@ -106,6 +106,10 @@ fun AppsScreen(
                 onlineApkQuery = label
                 selectedOnlinePackage = packageName
             },
+            onUseInZunop = { packageName ->
+                showOnlineApkFinder = false
+                onPatchableAppClick(packageName)
+            },
             onDismiss = { showOnlineApkFinder = false }
         )
     }
@@ -358,6 +362,7 @@ private fun OnlineApkFinderDialog(
     selectedPackage: String?,
     onQueryChange: (String) -> Unit,
     onSuggestionClick: (String, String) -> Unit,
+    onUseInZunop: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -437,21 +442,41 @@ private fun OnlineApkFinderDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline
                 )
+                if (selectedPackage != null) {
+                    Text(
+                        text = stringResource(R.string.apk_search_zunop_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         },
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = ::openPlayStore,
-                    enabled = canSearch
-                ) {
-                    Text(stringResource(R.string.search_google_play))
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = ::openPlayStore,
+                        enabled = canSearch
+                    ) {
+                        Text(stringResource(R.string.search_google_play))
+                    }
+                    FilledTonalButton(
+                        onClick = ::openApkMirror,
+                        enabled = canSearch
+                    ) {
+                        Text(stringResource(R.string.search_apkmirror))
+                    }
                 }
-                FilledTonalButton(
-                    onClick = ::openApkMirror,
-                    enabled = canSearch
-                ) {
-                    Text(stringResource(R.string.search_apkmirror))
+                if (selectedPackage != null) {
+                    FilledTonalButton(
+                        onClick = { onUseInZunop(selectedPackage) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.use_in_zunop))
+                    }
                 }
             }
         },
