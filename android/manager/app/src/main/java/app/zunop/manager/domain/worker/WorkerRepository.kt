@@ -9,6 +9,7 @@ import androidx.work.WorkInfo
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
+import java.util.concurrent.ForkJoinPool
 
 class WorkerRepository(app: Application) {
     val workManager = WorkManager.getInstance(app)
@@ -47,17 +48,21 @@ class WorkerRepository(app: Application) {
         // arguments. Prune inputs for completed/cancelled work after WorkManager commits
         // the new request, and discard this entry if enqueueing itself fails.
         operation.result.addListener({
-            try {
-                operation.result.get()
-                workManager.getWorkInfosForUniqueWork(name).get()
-                    .filter { info ->
-                        info.state == WorkInfo.State.CANCELLED ||
-                            info.state == WorkInfo.State.FAILED ||
-                            info.state == WorkInfo.State.SUCCEEDED
-                    }
-                    .forEach { info -> workerInputs.remove(info.id) }
-            } catch (error: Exception) {
-                workerInputs.remove(request.id)
+            // Do the follow-up WorkManager query off its own task executor to avoid
+            // blocking the executor that is completing the enqueue operation.
+            ForkJoinPool.commonPool().execute {
+                try {
+                    operation.result.get()
+                    workManager.getWorkInfosForUniqueWork(name).get()
+                        .filter { info ->
+                            info.state == WorkInfo.State.CANCELLED ||
+                                info.state == WorkInfo.State.FAILED ||
+                                info.state == WorkInfo.State.SUCCEEDED
+                        }
+                        .forEach { info -> workerInputs.remove(info.id) }
+                } catch (error: Exception) {
+                    workerInputs.remove(request.id)
+                }
             }
         }, Executor { command -> command.run() })
 
