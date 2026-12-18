@@ -36,7 +36,7 @@
 - [x] Verify patched fixture APK package identity and v1/v2/v3 signature integrity after signing.
 - [x] Add the Apps-screen APK finder and a Zunop-host-compatible APKMirror downloader module, including split-bundle merging and safe ZIP extraction.
 - [ ] Test APK Finder import and actual APK download/patch flow on a physical Android device; review additional downloader providers separately.
-- [x] Preserve WorkManager cancellation semantics, release the patch wake lock on all exit paths, and report accurate/indeterminate downloader byte progress.
+- [x] Preserve WorkManager cancellation semantics, release the patch wake lock on all exit paths, use an atomic thread-safe worker-input handoff, and report accurate/indeterminate downloader byte progress.
 
 ## Milestone 4 — release quality
 - [x] Automated Android debug build, package/version checks, and debug signature verification.
