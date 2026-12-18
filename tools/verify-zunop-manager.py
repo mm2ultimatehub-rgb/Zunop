@@ -112,6 +112,27 @@ check("tests/patch-fixture/**" in patch_workflow and
       'Package name=app.zunop.patchfixture.repackaged' in patch_workflow,
       "CLI patch pipeline must exercise a patch against the owned fixture APK.")
 
+# Zunop-owned About and diagnostics surface.
+about_screen = read(APP / "app/src/main/java/app/zunop/manager/ui/screen/settings/AboutSettingsScreen.kt")
+about_view_model = read(APP / "app/src/main/java/app/zunop/manager/ui/viewmodel/AboutViewModel.kt")
+about_strings = read(APP / "app/src/main/res/values/strings.xml")
+check("api.github.com/repos/mm2ultimatehub-rgb/Zunop" in about_screen,
+      "About screen must link to the Zunop repository.")
+check("api.github.com/repos/mm2ultimatehub-rgb/Zunop/issues/new/choose" in about_screen,
+      "About screen must link feedback to Zunop issues.")
+check("Build.SUPPORTED_ABIS" in about_screen and "Build.VERSION.SDK_INT" in about_screen,
+      "About diagnostics must include Android and ABI information.")
+check("ClipboardManager" in about_screen and "diagnosticReport" in about_screen,
+      "About diagnostics must provide an explicit copy action.")
+check("ReVancedAPI" not in about_view_model and "ReVancedSocial" not in about_screen,
+      "Zunop About screen must not fetch or render upstream ReVanced social/contact data.")
+check('name="about_zunop"' in about_strings and 'name="zunop_description"' in about_strings,
+      "Zunop-specific About text resources are missing.")
+check('name="copy_diagnostics"' in about_strings and 'name="diagnostics_copied"' in about_strings,
+      "Zunop diagnostics copy feedback resources are missing.")
+check('name="revanced_manager_description"' not in about_strings,
+      "Stale inherited About description remains in strings.")
+
 # Branding and palette.
 color_file = read(APP / "app/src/main/java/app/zunop/manager/ui/theme/Color.kt")
 check("Color(0xFF0B1214)" in color_file, "Zunop dark background color is missing.")
