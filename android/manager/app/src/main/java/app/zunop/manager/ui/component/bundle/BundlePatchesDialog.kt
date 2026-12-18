@@ -35,6 +35,8 @@ import app.zunop.manager.ui.component.FullscreenDialog
 import app.zunop.manager.ui.component.LazyColumnWithScrollbar
 import app.zunop.manager.ui.component.SearchView
 import app.zunop.manager.ui.component.TooltipIconButton
+import app.zunop.manager.ui.component.patches.cleanPatchDisplayName
+import app.zunop.manager.ui.component.patches.presentPatch
 import kotlinx.coroutines.flow.mapNotNull
 import org.koin.compose.koinInject
 
@@ -55,8 +57,8 @@ fun BundlePatchesDialog(
             patches
         } else {
             patches.filter { patch ->
-                patch.name.contains(query, ignoreCase = true) ||
-                patch.description?.contains(query, ignoreCase = true) == true ||
+                presentPatch(patch.name, patch.description).searchableText.contains(query, ignoreCase = true) ||
+                cleanPatchDisplayName(patch.name).contains(query, ignoreCase = true) ||
                 patch.compatiblePackages?.any { compatiblePackage ->
                     compatiblePackage.packageName.contains(query, ignoreCase = true) ||
                     compatiblePackage.versions?.any { version ->
@@ -182,6 +184,11 @@ fun PatchItem(
 ) {
     var expandedVersionPackages by rememberSaveable { mutableStateOf(setOf<String>()) }
     var expandOptions by rememberSaveable { mutableStateOf(false) }
+    val presentation = remember(patch.name, patch.description) {
+        presentPatch(patch.name, patch.description)
+    }
+    val displayTitle = presentation.titleResource?.let { stringResource(it) }
+        ?: cleanPatchDisplayName(patch.name)
 
     ElevatedCard(
         modifier = Modifier
@@ -202,7 +209,7 @@ fun PatchItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = patch.name,
+                    text = displayTitle,
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
