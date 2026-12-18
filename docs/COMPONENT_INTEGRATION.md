@@ -36,6 +36,8 @@ Current source mirror: `upstream/gitlab/revanced-patches/`
 
 The Android Manager treats patches as a versioned patch bundle, not as source files compiled into the app. It can load remote or local patch bundles through its source-management system. The imported patch repository is therefore kept intact and versioned separately from the Android app release.
 
+Zunop's original definitions are stored separately under `zunop-patches/` in the `app.zunop.patches` namespace. The build staging script copies them into the Gradle patch project immediately before compilation and sets the generated bundle metadata to **Zunop Patch Pack**. The current original manifest patch set contains App Branding, Large Screen Compatibility, App Orientation and Production Manifest. This isolation prevents scheduled upstream imports from overwriting Zunop work. Upstream-derived patch code and its original GPL-3.0 notices remain preserved and attributed; the combined bundle is not represented as wholly original Zunop code.
+
 The integration workflow built the bundle, built and tested the CLI, created a small Android fixture APK, applied the `Change package name` patch, and confirmed that the output package became `app.zunop.patchfixture.repackaged`. Android APK signature verification passed for v1, v2 and v3. This confirms the CLI + patch-bundle + signing path on a repository-owned fixture; the complete Manager flow on target apps is still a separate validation item.
 
 The default metadata/API source remains configurable in Manager settings. Zunop's Manager APK updater is independent of the patch API.
