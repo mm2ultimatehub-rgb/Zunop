@@ -233,6 +233,8 @@ Second \"item\" text"</string>
   <string name="downloader_replace_fail">Не удалось импортировать загрузчик: %s</string>
   <string name="search_apps">Поиск приложений…</string>
   <string name="find_apk_online">Найти APK в интернете</string>
+  <string name="use_in_zunop">Продолжить в Zunop</string>
+  <string name="apk_search_zunop_note">Если добавлен загрузчик Zunop APK Finder, откроется выбор источника приложения, где можно найти нужный пакет и версию прямо в Zunop. Иначе откройте APKMirror в браузере и выберите скачанный APK из хранилища.</string>
   <string name="find_apk_online_description">Ищите приложения для патчинга в Google Play или APKMirror</string>
   <string name="find_apk_online_dialog_description">Ищите по названию приложения или имени пакета, затем выберите источник.</string>
   <string name="apk_search_query_label">Название приложения или имя пакета</string>
