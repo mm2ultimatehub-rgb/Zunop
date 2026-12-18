@@ -66,6 +66,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zunop-manager-runtime-license-report
-          path: reports/manager-runtime-compliance/
+          path: ${{ github.workspace }}/reports/manager-runtime-compliance/
           if-no-files-found: error
           retention-days: 90
